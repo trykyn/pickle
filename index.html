@@ -303,6 +303,8 @@
   .brief-weather .w-text{font-size:12.8px;font-weight:800}
   .brief-weather .w-alert{flex:1 1 100%;display:flex;gap:6px;align-items:flex-start;font-size:12.3px;font-weight:800;
     color:var(--tomato-deep);background:var(--tomato-soft);border-radius:12px;padding:7px 10px;line-height:1.5}
+  .brief-weather .w-attr{flex:1 1 100%;font-size:10.5px;color:#5b7fa3;opacity:.85;margin-top:-2px}
+  .brief-weather .w-attr a{color:inherit;text-decoration:underline}
   .brief-grid{display:grid;grid-template-columns:1fr;gap:10px}
   @media (min-width:700px){ .brief-grid{grid-template-columns:1fr 1fr} }
   .bblock{background:#fffdf8;border:1.5px solid var(--line);border-radius:18px;padding:11px 12px 11px}
@@ -702,7 +704,9 @@
         '<span class="w-temp">' + (w.max !== undefined ? esc(w.max) + "°" : "") +
           (w.min !== undefined ? '<span class="min">/ ' + esc(w.min) + "°</span>" : "") + "</span>" +
         (w.text ? '<span class="w-text">' + esc(w.text) + "</span>" : "") +
-        (w.alert ? '<span class="w-alert"><span aria-hidden="true">⚠️</span><span>' + esc(w.alert) + "</span></span>" : "")
+        (w.alert ? '<span class="w-alert"><span aria-hidden="true">⚠️</span><span>' + esc(w.alert) + "</span></span>" : "") +
+        (w.attr ? '<span class="w-attr">&#xF8FF; <a href="' + esc(w.attrUrl || "https://developer.apple.com/weatherkit/data-source-attribution/") +
+          '" target="_blank" rel="noopener noreferrer">' + esc(w.attr) + "</a></span>" : "")
       : "";
 
     var html = briefBlock("time", "🗓️", "오늘 일정", BRIEF.schedule) +
@@ -773,7 +777,9 @@
         emoji: info.emoji,
         max: Math.round(d.temperature_2m_max[0]),
         min: Math.round(d.temperature_2m_min[0]),
-        text: "뮌헨 " + (info.text || "")
+        text: "뮌헨 " + (info.text || ""),
+        attr: "Open-Meteo",
+        attrUrl: "https://open-meteo.com/"
       };
     } catch (e) { return null; }
   }
