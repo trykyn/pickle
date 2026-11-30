@@ -286,6 +286,47 @@
   .ghostbtn:active{transform:translateY(2px);box-shadow:none}
   .ghostbtn svg.i{width:14px;height:14px}
 
+  /* ── 오늘의 브리핑 ── */
+  .brief{
+    background:var(--paper);border:2px solid var(--ink);border-radius:26px;
+    box-shadow:0 4px 0 var(--ink);padding:15px 16px 14px;margin:2px 0 22px;position:relative;
+  }
+  .brief-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .brief-top h2{font-family:var(--round);font-weight:400;font-size:20px;margin:0;letter-spacing:-.01em}
+  .brief-day{font-size:12.5px;font-weight:800;color:var(--pickle-deep);background:var(--pickle-soft);border-radius:999px;padding:3px 10px}
+  .brief-upd{margin-left:auto;font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .brief-weather{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:11px 0 11px;padding:10px 13px;
+    border-radius:18px;background:var(--sky-soft);border:1.5px solid #cbe0f4;color:#265f96}
+  .brief-weather .w-emoji{font-size:23px;line-height:1}
+  .brief-weather .w-temp{font-family:var(--round);font-size:23px;line-height:1.1}
+  .brief-weather .w-temp .min{font-size:16px;opacity:.65;margin-left:2px}
+  .brief-weather .w-text{font-size:12.8px;font-weight:800}
+  .brief-weather .w-alert{flex:1 1 100%;display:flex;gap:6px;align-items:flex-start;font-size:12.3px;font-weight:800;
+    color:var(--tomato-deep);background:var(--tomato-soft);border-radius:12px;padding:7px 10px;line-height:1.5}
+  .brief-grid{display:grid;grid-template-columns:1fr;gap:10px}
+  @media (min-width:700px){ .brief-grid{grid-template-columns:1fr 1fr} }
+  .bblock{background:#fffdf8;border:1.5px solid var(--line);border-radius:18px;padding:11px 12px 11px}
+  .bblock h3{margin:0 0 8px;font-family:var(--round);font-weight:400;font-size:14.5px;display:flex;align-items:center;gap:5px;color:var(--ink)}
+  .bblock ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+  .bblock li{position:relative;padding-left:14px;font-size:13px;line-height:1.56;color:#4a5340}
+  .bblock li::before{content:"";position:absolute;left:1px;top:6px;width:7px;height:5px;border-radius:50%;
+    background:var(--pickle);opacity:.8;transform:rotate(-20deg)}
+  .bblock li b{font-weight:800;color:var(--ink)}
+  .bblock .b-note{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+  .bblock.time li::before{background:var(--sky)}
+  .bblock.you li::before{background:var(--tomato)}
+  .bblock.note li::before{background:#cbbd8c}
+  .b-empty{font-size:12.5px;color:var(--muted);padding:4px 2px}
+
+  /* ── 브리핑 편집(관리용, #write 에서만 보임) ── */
+  .editor{margin:22px 0 0;background:var(--paper);border:2px dashed var(--line);border-radius:22px;padding:15px 16px}
+  .editor h2{font-family:var(--round);font-weight:400;font-size:17px;margin:0 0 4px}
+  .editor p{margin:0 0 10px;font-size:12.5px;color:var(--sub);line-height:1.6}
+  .editor textarea{width:100%;min-height:170px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:14px;padding:10px;background:#fff;resize:vertical}
+  .editor .erow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:9px 0}
+  .editor .emsg{font-size:12.5px;color:var(--tomato-deep);font-weight:700}
+
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{transition:none !important;animation:none !important}
   }
@@ -325,6 +366,16 @@
       <span class="stamp"><i></i><span id="stamp"></span></span>
     </div>
   </header>
+
+  <section class="brief" id="brief" hidden aria-label="오늘의 브리핑">
+    <div class="brief-top">
+      <h2>☀️ 오늘의 브리핑</h2>
+      <span class="brief-day" id="briefDay"></span>
+      <span class="brief-upd" id="briefUpd"></span>
+    </div>
+    <div class="brief-weather" id="briefWeather" hidden></div>
+    <div class="brief-grid" id="briefGrid"></div>
+  </section>
 
   <section class="kpis" aria-label="현황 요약">
     <div class="kpi k-urgent">
@@ -388,6 +439,17 @@
   </div>
 
   <main class="grid" id="grid"></main>
+
+  <section class="editor" id="briefEdit" hidden>
+    <h2>🛠 오늘의 브리핑 편집 (관리용)</h2>
+    <p>브리핑 JSON을 붙여 넣고 <b>암호화</b>를 누르면, 지금 풀린 키로 잠근 <code>briefing.json</code> 내용이 나옵니다. 그 내용을 그대로 저장소의 <code>briefing.json</code>에 덮어쓰면 돼요. 평문은 저장소에 올리지 마세요.</p>
+    <textarea id="bjson" spellcheck="false" aria-label="브리핑 JSON"></textarea>
+    <div class="erow">
+      <button class="btn-main" id="benc" type="button" style="font-size:15px;padding:9px 14px">암호화</button>
+      <span class="emsg" id="bmsg" role="status"></span>
+    </div>
+    <textarea id="bout" readonly spellcheck="false" aria-label="암호화된 briefing.json" placeholder="암호화하면 여기에 결과가 나옵니다"></textarea>
+  </section>
 
   <footer class="foot">
     <div>
@@ -481,7 +543,7 @@
     return JSON.parse(new TextDecoder().decode(pt));
   }
 
-  var blob = null;
+  var blob = null, KEY = null, BRIEF = null;
   async function boot() {
     try {
       var r = await fetch("data.json", { cache: "no-cache" });
@@ -494,7 +556,9 @@
     if (saved && saved.salt === blob.salt) {
       try {
         var k = await crypto.subtle.importKey("raw", fromB64(saved.raw), "AES-GCM", true, ["decrypt"]);
-        start(await open(k, blob));
+        var data0 = await open(k, blob);
+        KEY = k;
+        start(data0);
         return;
       } catch (e) { setStoredKey(null); }
     }
@@ -519,6 +583,7 @@
       var key = await derive(input.value.trim(), blob);
       var data = await open(key, blob);
       setStoredKey({ salt: blob.salt, raw: toB64(await crypto.subtle.exportKey("raw", key)) });
+      KEY = key;
       input.value = "";
       start(data);
     } catch (e) {
@@ -533,8 +598,10 @@
 
   document.getElementById("lockBtn").addEventListener("click", function () {
     setStoredKey(null);
+    KEY = null; BRIEF = null;
     ITEMS = [];
     document.getElementById("grid").innerHTML = "";
+    document.getElementById("brief").hidden = true;
     showLock("잠갔어요. 다시 보려면 비밀번호를 넣어 주세요.");
   });
 
@@ -585,7 +652,114 @@
     document.getElementById("lock").hidden = true;
     document.getElementById("app").hidden = false;
     render();
+    loadBriefing();
+    showEditor();
   }
+
+  /* ── ☀️ 오늘의 브리핑 ──
+     내용은 data.json과 같은 비밀번호·키로 잠근 briefing.json에 들어 있습니다.
+     잠금을 풀기 전에는 한 줄도 화면·HTML에 나오지 않습니다.
+     데이터 형식은 저장소의 BRIEFING.md 참고. */
+  var WD = ["일", "월", "화", "수", "목", "금", "토"];
+
+  function briefDayLabel(day) {
+    var p = String(day || "").split("-");
+    if (p.length !== 3) return "";
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    if (isNaN(d.getTime())) return "";
+    return p[0] + "년 " + Number(p[1]) + "월 " + Number(p[2]) + "일 (" + WD[d.getDay()] + ")";
+  }
+
+  function briefList(arr) {
+    return "<ul>" + arr.map(function (x) {
+      var o = (x && typeof x === "object") ? x : { text: String(x) };
+      var head = o.time ? "<b>" + esc(o.time) + "</b> " : "";
+      var text = o.text || o.title || "";
+      var note = o.note ? '<span class="b-note">' + esc(o.note) + "</span>" : "";
+      return "<li>" + head + esc(text) + note + "</li>";
+    }).join("") + "</ul>";
+  }
+
+  function briefBlock(cls, emoji, title, arr) {
+    if (!arr || !arr.length) return "";
+    return '<div class="bblock ' + cls + '"><h3><span aria-hidden="true">' + emoji + "</span>" + esc(title) + "</h3>" + briefList(arr) + "</div>";
+  }
+
+  function renderBriefing() {
+    var sec = document.getElementById("brief");
+    if (!sec) return;
+    if (!BRIEF || typeof BRIEF !== "object") { sec.hidden = true; return; }
+
+    document.getElementById("briefDay").textContent = briefDayLabel(BRIEF.day);
+    var upd = document.getElementById("briefUpd");
+    upd.textContent = BRIEF.updated || "";
+
+    var w = BRIEF.weather, wEl = document.getElementById("briefWeather");
+    var hasW = w && (w.min !== undefined || w.max !== undefined || w.text);
+    wEl.hidden = !hasW;
+    wEl.innerHTML = hasW
+      ? '<span class="w-emoji" aria-hidden="true">' + esc(w.emoji || "🌡️") + "</span>" +
+        '<span class="w-temp">' + (w.max !== undefined ? esc(w.max) + "°" : "") +
+          (w.min !== undefined ? '<span class="min">/ ' + esc(w.min) + "°</span>" : "") + "</span>" +
+        (w.text ? '<span class="w-text">' + esc(w.text) + "</span>" : "") +
+        (w.alert ? '<span class="w-alert"><span aria-hidden="true">⚠️</span><span>' + esc(w.alert) + "</span></span>" : "")
+      : "";
+
+    var html = briefBlock("time", "🗓️", "오늘 일정", BRIEF.schedule) +
+               briefBlock("pkl", "🤖", "피클이 챙긴 것", BRIEF.pickle) +
+               briefBlock("you", "🙋‍♀️", "확인·결정이 필요한 것", BRIEF.you) +
+               briefBlock("note", "📌", "참고 소식", BRIEF.notes);
+    document.getElementById("briefGrid").innerHTML = html || '<div class="b-empty">오늘 브리핑 내용이 아직 비어 있어요.</div>';
+    sec.hidden = false;
+  }
+
+  async function loadBriefing() {
+    var sec = document.getElementById("brief");
+    if (!KEY) return;
+    try {
+      var r = await fetch("briefing.json", { cache: "no-cache" });
+      if (!r.ok) { sec.hidden = true; return; }
+      var b = await r.json();
+      if (!b || !b.iv || !b.ct) { sec.hidden = true; return; }
+      BRIEF = await open(KEY, b);
+      renderBriefing();
+    } catch (e) {
+      sec.hidden = true;
+    }
+  }
+
+  /* ── 브리핑 편집: 주소 끝에 #write 를 붙였을 때만 보임 ── */
+  function showEditor() {
+    var on = location.hash === "#write";
+    var box = document.getElementById("briefEdit");
+    if (!box) return;
+    box.hidden = !on;
+    var ta = document.getElementById("bjson");
+    if (on && BRIEF && !ta.value) ta.value = JSON.stringify(BRIEF, null, 2);
+  }
+
+  async function encryptBriefing(obj) {
+    var saved = getStoredKey();
+    if (!saved || !saved.raw) throw new Error("먼저 잠금을 풀어 주세요.");
+    var key = await crypto.subtle.importKey("raw", fromB64(saved.raw), "AES-GCM", false, ["encrypt"]);
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, te.encode(JSON.stringify(obj)));
+    return JSON.stringify({ v: 1, iter: (blob && blob.iter) || 310000, salt: blob && blob.salt, iv: toB64(iv), ct: toB64(ct) });
+  }
+
+  var benc = document.getElementById("benc");
+  if (benc) benc.addEventListener("click", async function () {
+    var msg = document.getElementById("bmsg"), out = document.getElementById("bout");
+    msg.textContent = "만드는 중…"; out.value = "";
+    try {
+      var obj = JSON.parse(document.getElementById("bjson").value);
+      out.value = await encryptBriefing(obj);
+      msg.textContent = "완료 — 아래 내용을 briefing.json으로 저장하세요.";
+    } catch (e) {
+      msg.textContent = "만들지 못했어요: " + (e && e.message ? e.message : e);
+    }
+  });
+  window.addEventListener("hashchange", showEditor);
 
   function esc(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
