@@ -713,19 +713,90 @@
     sec.hidden = false;
   }
 
+  /* briefing.json이 없을 때 쓰는 자동 정리(날짜 + 날씨 + 지금 급한 항목) */
+  var WMO = [
+    [0, "☀️", "맑음"], [1, "🌤️", "대체로 맑음"], [2, "🌤️", "구름 조금"], [3, "☁️", "흐림"],
+    [45, "🌫️", "안개"], [48, "🌫️", "서리 안개"],
+    [51, "🌦️", "약한 이슬비"], [53, "🌦️", "이슬비"], [55, "🌦️", "강한 이슬비"],
+    [56, "🌧️", "어는 이슬비"], [57, "🌧️", "어는 이슬비"],
+    [61, "🌧️", "약한 비"], [63, "🌧️", "비"], [65, "🌧️", "강한 비"],
+    [66, "🌧️", "어는 비"], [67, "🌧️", "어는 비"],
+    [71, "🌨️", "약한 눈"], [73, "🌨️", "눈"], [75, "🌨️", "폭설"], [77, "🌨️", "싸락눈"],
+    [80, "🌧️", "소나기"], [81, "🌧️", "소나기"], [82, "⛈️", "강한 소나기"],
+    [85, "🌨️", "눈 소나기"], [86, "🌨️", "눈 소나기"],
+    [95, "⛈️", "뇌우"], [96, "⛈️", "뇌우·우박"], [99, "⛈️", "뇌우·우박"]
+  ];
+  function wmoInfo(code) {
+    for (var i = 0; i < WMO.length; i++) if (WMO[i][0] === code) return { emoji: WMO[i][1], text: WMO[i][2] };
+    return { emoji: "🌡️", text: "" };
+  }
+  function todayISO() {
+    try {
+      var s = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    } catch (e) {}
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+  function autoBriefingData() {
+    var out = { day: todayISO(), updated: "자동 정리", schedule: [], pickle: [], you: [], notes: [] };
+    var urgent = ITEMS.filter(function (i) { return isUrgent(i) && !isChecked(i.id); });
+    urgent.sort(function (a, b) {
+      var da = dayDiff(a.due), db = dayDiff(b.due);
+      if (da === null) da = 9999;
+      if (db === null) db = 9999;
+      return da - db;
+    });
+    out.you = urgent.slice(0, 4).map(function (i) { return { text: i.title, note: i.summary }; });
+    out.pickle = ITEMS.filter(function (i) {
+      if (i.owner !== "user" || isChecked(i.id)) return false;
+      var d = dayDiff(i.due);
+      return d !== null && d <= 7;
+    }).slice(0, 3).map(function (i) {
+      return { text: i.title, note: i.due ? fmtDate(i.due) + " 마감" : "" };
+    });
+    if (!out.you.length && !out.pickle.length) out.notes = ["지금 급한 항목은 없어요. 아래 카드에서 확인해 보세요."];
+    return out;
+  }
+  async function autoWeather() {
+    try {
+      var ctl = new AbortController();
+      var timer = setTimeout(function () { ctl.abort(); }, 4000);
+      var r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=48.1372&longitude=11.5756&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=Europe%2FBerlin&forecast_days=1", { signal: ctl.signal });
+      clearTimeout(timer);
+      if (!r.ok) return null;
+      var j = await r.json();
+      var d = j && j.daily;
+      if (!d || !d.temperature_2m_max || !d.temperature_2m_max.length) return null;
+      var info = wmoInfo(d.weather_code[0]);
+      return {
+        emoji: info.emoji,
+        max: Math.round(d.temperature_2m_max[0]),
+        min: Math.round(d.temperature_2m_min[0]),
+        text: "뮌헨 " + (info.text || "")
+      };
+    } catch (e) { return null; }
+  }
+
   async function loadBriefing() {
     var sec = document.getElementById("brief");
     if (!KEY) return;
     try {
       var r = await fetch("briefing.json", { cache: "no-cache" });
-      if (!r.ok) { sec.hidden = true; return; }
-      var b = await r.json();
-      if (!b || !b.iv || !b.ct) { sec.hidden = true; return; }
-      BRIEF = await open(KEY, b);
-      renderBriefing();
-    } catch (e) {
-      sec.hidden = true;
-    }
+      if (r.ok) {
+        var b = await r.json();
+        if (b && b.iv && b.ct) {
+          BRIEF = await open(KEY, b);
+          renderBriefing();
+          return;
+        }
+      }
+    } catch (e) {}
+    var auto = autoBriefingData();
+    var w = await autoWeather();
+    if (w) auto.weather = w;
+    BRIEF = auto;
+    renderBriefing();
   }
 
   /* ── 브리핑 편집: 주소 끝에 #write 를 붙였을 때만 보임 ── */
