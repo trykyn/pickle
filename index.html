@@ -272,6 +272,62 @@
   .card.open .more{color:var(--pickle-deep)}
   .card.open .more svg.i{transform:rotate(180deg)}
 
+  /* ── 빠른 답변 (카드·브리핑) ── */
+  .answer{display:flex;flex-direction:column;gap:7px;margin:2px 0 1px;padding:9px 10px 8px;
+    background:#f8f5ea;border:1.5px dashed #ddd3b6;border-radius:16px}
+  .card.checked .answer{opacity:.75}
+  .ans-chips{display:flex;gap:6px}
+  .ans-chip{flex:1 1 0;min-width:0;border:1.5px solid #ddd3b6;background:#fff;color:var(--sub);border-radius:999px;
+    padding:6px 4px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;line-height:1.3;
+    transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
+  .ans-chip:hover{border-color:var(--pickle);color:var(--pickle-deep)}
+  .ans-chip:focus-visible{outline:3px solid rgba(124,185,86,.4);outline-offset:1px}
+  .ans-chip.on{background:var(--pickle);border-color:var(--pickle-deep);color:#fff;box-shadow:0 2px 0 var(--pickle-deep)}
+  .ans-chip.on[data-choice="보류"]{background:var(--butter);border-color:#d9ae3c;color:var(--butter-deep);box-shadow:0 2px 0 #e2c269}
+  .ans-chip.on[data-choice="필요없음"]{background:var(--lilac-soft);border-color:#cfc6f5;color:#5644b8;box-shadow:0 2px 0 #d8d0f8}
+  .ans-chip.tapped{animation:pop .3s cubic-bezier(.3,1.8,.5,1)}
+  .ans-memo{width:100%;font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1.5px solid #ddd3b6;
+    border-radius:12px;padding:7px 10px;outline:0;min-width:0}
+  .ans-memo:focus{border-color:var(--pickle);box-shadow:0 0 0 3px rgba(124,185,86,.14)}
+  .ans-memo::placeholder{color:#b3b29e}
+  .bblock li.has-ans{padding-left:0;padding-top:1px}
+  .bblock li.has-ans::before{display:none}
+  .bblock li.has-ans>.b-head{position:relative;padding-left:14px}
+  .bblock li.has-ans>.b-head::before{content:"";position:absolute;left:1px;top:6px;width:7px;height:5px;border-radius:50%;
+    background:var(--tomato);opacity:.8;transform:rotate(-20deg)}
+  .bblock .answer{margin:6px 0 2px;background:#fffdf8}
+
+  /* ── 답변 복사 바 ── */
+  .answerbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:center;
+    gap:8px;flex-wrap:wrap;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(251,246,233,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border-top:2px solid var(--ink);box-shadow:0 -4px 16px rgba(47,58,41,.1)}
+  .ab-copy{flex:1 1 230px;max-width:520px;border:2px solid var(--ink);border-radius:16px;padding:11px 14px;
+    background:var(--pickle);color:#fff;font-family:var(--round);font-size:16px;line-height:1.25;cursor:pointer;
+    box-shadow:0 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+  .ab-copy:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+  .ab-clear{flex:none;border:1.5px solid var(--line);background:var(--paper);color:var(--sub);border-radius:14px;
+    padding:9px 12px;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 2px 0 var(--shadow)}
+  .ab-clear:hover{color:var(--ink);border-color:#dccfae}
+  body.answerbar-on .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+
+  /* ── 안내 토스트 ── */
+  .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:50;max-width:calc(100vw - 32px);
+    transform:translate(-50%,14px);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;
+    font-size:13.5px;font-weight:700;line-height:1.5;text-align:center;box-shadow:0 8px 20px rgba(47,58,41,.28);
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ── 복사 실패 시 직접 복사 상자 ── */
+  .copyfall{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;background:rgba(47,58,41,.45)}
+  .cf-card{width:100%;max-width:460px;background:var(--paper);border:2px solid var(--ink);border-radius:22px;
+    box-shadow:0 5px 0 var(--ink);padding:15px 16px 14px}
+  .cf-card h3{font-family:var(--round);font-weight:400;font-size:17px;margin:0 0 4px}
+  .cf-card p{margin:0 0 9px;font-size:12.5px;color:var(--sub);line-height:1.6}
+  .cf-card textarea{width:100%;min-height:200px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;
+    color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:10px;background:#fff;resize:vertical}
+  .cf-card .cf-foot{display:flex;justify-content:flex-end;margin-top:9px}
+
   .empty{grid-column:1/-1;text-align:center;padding:30px 18px 34px;color:var(--muted);background:var(--paper);
     border:2px dashed var(--line);border-radius:var(--r);font-size:14px}
   .empty .mascot{width:70px;height:84px;margin:0 auto 6px}
@@ -335,7 +391,7 @@
   }
   @media print{
     body{background:#fff}
-    .tabs,.controls,.check,.more,.footbtns{display:none !important}
+    .tabs,.controls,.check,.more,.footbtns,.answer,.answerbar,.toast,.copyfall{display:none !important}
     .grid{grid-template-columns:repeat(2,1fr)}
     .card{break-inside:avoid;box-shadow:none}
     .details{grid-template-rows:1fr}
@@ -464,6 +520,20 @@
       <button class="ghostbtn" id="lockBtn" type="button"><span data-icon="lock"></span>잠그기</button>
     </div>
   </footer>
+
+  <div class="answerbar" id="answerbar" hidden role="region" aria-label="피클에게 보낼 답변">
+    <button class="ab-copy" id="abCopy" type="button">📋 피클에게 보낼 답변 복사</button>
+    <button class="ab-clear" id="abClear" type="button">전체 지우기</button>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="copyfall" id="copyfall" hidden role="dialog" aria-modal="true" aria-label="직접 복사">
+    <div class="cf-card">
+      <h3>직접 복사해 주세요</h3>
+      <p>자동으로 복사되지 않았어요. 아래 글을 길게 눌러 전체 선택한 뒤 복사해 피클 채팅창에 붙여넣으면 돼요.</p>
+      <textarea id="cfText" readonly spellcheck="false" aria-label="답변 글"></textarea>
+      <div class="cf-foot"><button class="ghostbtn" id="cfClose" type="button">닫기</button></div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -626,6 +696,226 @@
   var openIds = {};
   var justChecked = null;
 
+  /* ── 빠른 답변 · 복사 ──
+     "확인이 필요한" 카드와 브리핑 항목에 바로 답을 고르고 메모를 남기면,
+     화면 아래 바에서 한 번에 모아 복사해 피클 채팅에 붙여넣을 수 있습니다.
+     내용은 이 기기(localStorage)에만 저장됩니다. */
+  var ANS_KEY = "pickleCareAnswers.v1";
+  var CHOICES = ["진행해줘", "보류", "필요없음"];
+  var answers = {};
+
+  function loadAnswers() {
+    try {
+      var s = JSON.parse(localStorage.getItem(ANS_KEY) || "null");
+      if (s && typeof s === "object" && s.items && typeof s.items === "object") answers = s.items;
+    } catch (e) { answers = {}; }
+  }
+  function saveAnswers() {
+    try { localStorage.setItem(ANS_KEY, JSON.stringify({ items: answers })); } catch (e) {}
+  }
+  function ansGet(key) {
+    var a = answers[key];
+    if (!a) return { choice: "", memo: "", label: "" };
+    return { choice: a.choice || "", memo: a.memo || "", label: a.label || "" };
+  }
+  function ansCount() {
+    /* 복사할 때 들어가는 답변만 센다 (지워진 항목·지난 브리핑의 답변은 빠짐) */
+    return answeredEntries().length;
+  }
+  function pruneItemAnswers() {
+    var live = {};
+    ITEMS.forEach(function (i) { live["item::" + i.id] = true; });
+    var changed = false;
+    for (var k in answers) {
+      if (!answers.hasOwnProperty(k) || k.indexOf("item::") !== 0) continue;
+      if (!live[k]) { delete answers[k]; changed = true; }
+    }
+    if (changed) saveAnswers();
+  }
+  function needsAnswer(item) {
+    return !!item.next || item.owner === "user" || item.owner === "both" || isUrgent(item);
+  }
+
+  function answerBox(key, label) {
+    var a = ansGet(key);
+    var chips = CHOICES.map(function (c) {
+      var on = a.choice === c;
+      return '<button type="button" class="ans-chip' + (on ? " on" : "") + '" data-choice="' + esc(c) +
+        '" aria-pressed="' + on + '">' + esc(c) + "</button>";
+    }).join("");
+    return '<div class="answer" data-answer-key="' + esc(key) + '" data-answer-label="' + esc(label) + '">' +
+      '<div class="ans-chips">' + chips + "</div>" +
+      '<input class="ans-memo" type="text" value="' + esc(a.memo) + '" placeholder="메모 (선택)" aria-label="' +
+        esc(label) + ' 메모" autocomplete="off" enterkeyhint="done">' +
+      "</div>";
+  }
+
+  function setChoice(box, chip) {
+    var key = box.getAttribute("data-answer-key") || "";
+    var label = box.getAttribute("data-answer-label") || "";
+    if (!key) return;
+    var a = answers[key] || { choice: "", memo: "" };
+    var pick = chip.getAttribute("data-choice") || "";
+    a.label = label;
+    a.choice = a.choice === pick ? "" : pick;   // 다시 누르면 선택 해제
+    if (!a.choice && !(a.memo || "").trim()) delete answers[key];
+    else answers[key] = a;
+    var chips = box.querySelectorAll(".ans-chip");
+    for (var i = 0; i < chips.length; i++) {
+      var on = chips[i].getAttribute("data-choice") === a.choice;
+      chips[i].classList.toggle("on", on);
+      chips[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    chip.classList.remove("tapped"); void chip.offsetWidth; chip.classList.add("tapped");
+    saveAnswers(); updateBar();
+  }
+
+  function setMemo(input) {
+    var box = input.closest ? input.closest(".answer") : null;
+    if (!box) return;
+    var key = box.getAttribute("data-answer-key") || "";
+    var label = box.getAttribute("data-answer-label") || "";
+    if (!key) return;
+    var a = answers[key] || { choice: "", memo: "" };
+    a.label = label;
+    a.memo = input.value;
+    if (!a.choice && !a.memo.trim()) delete answers[key];
+    else answers[key] = a;
+    saveAnswers(); updateBar();
+  }
+
+  function resetAnswerBox(box) {
+    var chips = box.querySelectorAll(".ans-chip");
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.remove("on");
+      chips[i].setAttribute("aria-pressed", "false");
+    }
+    var memo = box.querySelector(".ans-memo");
+    if (memo) memo.value = "";
+  }
+
+  function updateBar() {
+    var bar = document.getElementById("answerbar");
+    var btn = document.getElementById("abCopy");
+    if (!bar || !btn) return;
+    var n = ansCount();
+    bar.hidden = n === 0;
+    if (document.body) document.body.classList.toggle("answerbar-on", n > 0);
+    btn.textContent = "📋 피클에게 보낼 답변 복사 (" + n + "건)";
+  }
+
+  function nowStamp() {
+    var d = new Date(), ds = "", ts = "";
+    try {
+      var f = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: false
+      });
+      var p = {}, parts = f.formatToParts(d);
+      for (var i = 0; i < parts.length; i++) p[parts[i].type] = parts[i].value;
+      if (/^\d{4}$/.test(p.year) && p.month && p.day) ds = p.year + "-" + p.month + "-" + p.day;
+      if (p.hour && p.minute) ts = (p.hour === "24" ? "00" : p.hour) + ":" + p.minute;
+    } catch (e) {}
+    if (!ds) {
+      try { ds = d.toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }); } catch (e) {}
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) ds = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+    }
+    if (!ts) ts = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    return ds + " " + ts;
+  }
+
+  /* 복사할 답변 모음 — 카드(항목 순서) → 브리핑 '확인·결정이 필요한 것' 순서 */
+  function answeredEntries() {
+    var out = [];
+    ITEMS.forEach(function (item) {
+      var a = ansGet("item::" + item.id);
+      if (a.choice || a.memo.trim()) out.push({ label: item.title, choice: a.choice, memo: a.memo.trim() });
+    });
+    var you = (BRIEF && Array.isArray(BRIEF.you)) ? BRIEF.you : [];
+    var prefix = "brief::" + ((BRIEF && BRIEF.day) || "auto") + "::";
+    you.forEach(function (x, i) {
+      var a = ansGet(prefix + i);
+      if (!a.choice && !a.memo.trim()) return;
+      var o = (x && typeof x === "object") ? x : { text: String(x) };
+      out.push({ label: (o.time ? o.time + " " : "") + (o.text || o.title || ""), choice: a.choice, memo: a.memo.trim() });
+    });
+    return out;
+  }
+
+  function answerText() {
+    var list = answeredEntries();
+    var lines = ["[피클 대시보드 답변] " + nowStamp(), ""];
+    if (!list.length) lines.push("(정리된 답변이 없어요)");
+    list.forEach(function (e, i) {
+      lines.push(i + 1 + ". " + (e.label || "(제목 없음)"));
+      if (e.choice) lines.push("   - 답변: " + e.choice);
+      if (e.memo) lines.push("   - 메모: " + e.memo);
+    });
+    return lines.join("\n");
+  }
+
+  function toast(msg) {
+    var el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove("show"); }, 2800);
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "-9999px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+
+  function showCopyFallback(text) {
+    var ov = document.getElementById("copyfall");
+    var ta = document.getElementById("cfText");
+    if (!ov || !ta) return;
+    ta.value = text;
+    ov.hidden = false;
+    setTimeout(function () { try { ta.focus(); ta.select(); } catch (e) {} }, 40);
+  }
+
+  function copyAnswers() {
+    var text = answerText();
+    function ok() { toast("복사 완료! 피클 채팅창에 붙여넣어 주세요"); }
+    function bad() { showCopyFallback(text); }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok, function () { legacyCopy(text) ? ok() : bad(); });
+      } else {
+        legacyCopy(text) ? ok() : bad();
+      }
+    } catch (e) {
+      legacyCopy(text) ? ok() : bad();
+    }
+  }
+
+  function pruneBriefAnswers(day, count) {
+    var prefix = "brief::" + day + "::", changed = false;
+    for (var k in answers) {
+      if (!answers.hasOwnProperty(k) || k.indexOf("brief::") !== 0) continue;
+      var rest = k.indexOf(prefix) === 0 ? k.slice(prefix.length) : "";
+      if (!(/^\d+$/.test(rest) && Number(rest) < count)) { delete answers[k]; changed = true; }
+    }
+    if (changed) saveAnswers();
+  }
+
   function loadState() {
     try {
       var s = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
@@ -644,6 +934,7 @@
     DATA = data;
     ITEMS = data.items || [];
     NAME = data.name || "";
+    pruneItemAnswers();
     if (data.cats && data.cats.length) {
       var known = {}; CATS.forEach(function (c) { known[c.id] = c; });
       CATS = data.cats.map(function (c) { return { id: c.id, label: c.label, cls: c.id === "urgent" ? "tab-urgent" : "" }; });
@@ -673,19 +964,22 @@
     return p[0] + "년 " + Number(p[1]) + "월 " + Number(p[2]) + "일 (" + WD[d.getDay()] + ")";
   }
 
-  function briefList(arr) {
-    return "<ul>" + arr.map(function (x) {
+  function briefList(arr, answerPrefix) {
+    return "<ul>" + arr.map(function (x, i) {
       var o = (x && typeof x === "object") ? x : { text: String(x) };
       var head = o.time ? "<b>" + esc(o.time) + "</b> " : "";
       var text = o.text || o.title || "";
       var note = o.note ? '<span class="b-note">' + esc(o.note) + "</span>" : "";
-      return "<li>" + head + esc(text) + note + "</li>";
+      var line = head + esc(text) + note;
+      if (!answerPrefix) return "<li>" + line + "</li>";
+      return '<li class="has-ans"><span class="b-head">' + line + "</span>" +
+        answerBox(answerPrefix + i, (o.time ? o.time + " " : "") + text) + "</li>";
     }).join("") + "</ul>";
   }
 
-  function briefBlock(cls, emoji, title, arr) {
+  function briefBlock(cls, emoji, title, arr, answerPrefix) {
     if (!arr || !arr.length) return "";
-    return '<div class="bblock ' + cls + '"><h3><span aria-hidden="true">' + emoji + "</span>" + esc(title) + "</h3>" + briefList(arr) + "</div>";
+    return '<div class="bblock ' + cls + '"><h3><span aria-hidden="true">' + emoji + "</span>" + esc(title) + "</h3>" + briefList(arr, answerPrefix) + "</div>";
   }
 
   function renderBriefing() {
@@ -712,10 +1006,12 @@
 
     var html = briefBlock("time", "🗓️", "오늘 일정", BRIEF.schedule) +
                briefBlock("pkl", "🤖", "피클이 챙긴 것", BRIEF.pickle) +
-               briefBlock("you", "🙋‍♀️", "확인·결정이 필요한 것", BRIEF.you) +
+               briefBlock("you", "🙋‍♀️", "확인·결정이 필요한 것", BRIEF.you, "brief::" + (BRIEF.day || "auto") + "::") +
                briefBlock("note", "📌", "참고 소식", BRIEF.notes);
     document.getElementById("briefGrid").innerHTML = html || '<div class="b-empty">오늘 브리핑 내용이 아직 비어 있어요.</div>';
     sec.hidden = false;
+    pruneBriefAnswers(BRIEF.day || "auto", (BRIEF.you || []).length);
+    updateBar();
   }
 
   /* briefing.json이 없을 때 쓰는 자동 정리(날짜 + 날씨 + 지금 급한 항목) */
@@ -926,6 +1222,7 @@
         }).join("") + "</div>"
       : "";
     var tags = (item.tags || []).slice(0, 4).map(function (t) { return "#" + String(t).replace(/\s+/g, "·"); }).join(" ");
+    var ans = needsAnswer(item) ? answerBox("item::" + item.id, item.title) : "";
 
     return '<article class="' + cls + '" data-id="' + esc(item.id) + '" tabindex="0" role="button" aria-expanded="' + isOpen + '">' +
         '<div class="c-top">' +
@@ -935,7 +1232,7 @@
         "</div>" +
         '<h3 class="c-title">' + esc(item.title) + "</h3>" +
         '<p class="c-summary">' + esc(item.summary) + "</p>" +
-        '<div class="meta">' + ownerHtml(item.owner) + ddayHtml(item.due) + "</div>" +
+        '<div class="meta">' + ownerHtml(item.owner) + ddayHtml(item.due) + "</div>" + ans +
         '<div class="details"><div class="details-inner"><div class="details-box">' +
           "<ul>" + details + "</ul>" + next + links +
         "</div></div></div>" +
@@ -1003,6 +1300,7 @@
     renderKpis();
     document.getElementById("hideDone").checked = state.hideDone;
     document.getElementById("searchbox").classList.toggle("has-q", state.q.length > 0);
+    updateBar();
   }
 
   function toggleCard(card) {
@@ -1028,9 +1326,39 @@
     }
     var tab = t.closest("[data-tab]");
     if (tab) { state.tab = tab.getAttribute("data-tab"); saveState(); render(); return; }
+    var ansBox = t.closest(".answer");
+    if (ansBox) {
+      var chip = t.closest(".ans-chip");
+      if (chip) { ev.stopPropagation(); setChoice(ansBox, chip); }
+      return;
+    }
     if (t.closest("a")) return;
     var card = t.closest(".card");
     if (card) toggleCard(card);
+  });
+
+  document.addEventListener("input", function (ev) {
+    var el = ev.target;
+    if (el && el.classList && el.classList.contains("ans-memo")) setMemo(el);
+  });
+
+  var abCopy = document.getElementById("abCopy");
+  if (abCopy) abCopy.addEventListener("click", copyAnswers);
+  var abClear = document.getElementById("abClear");
+  if (abClear) abClear.addEventListener("click", function () {
+    if (!ansCount()) return;
+    if (!confirm("답변과 메모를 모두 지울까요?")) return;
+    answers = {};
+    saveAnswers();
+    var boxes = document.querySelectorAll(".answer");
+    for (var i = 0; i < boxes.length; i++) resetAnswerBox(boxes[i]);
+    updateBar();
+    toast("답변을 모두 지웠어요");
+  });
+  var cfClose = document.getElementById("cfClose");
+  if (cfClose) cfClose.addEventListener("click", function () {
+    var ov = document.getElementById("copyfall");
+    if (ov) ov.hidden = true;
   });
 
   document.addEventListener("keydown", function (ev) {
@@ -1054,6 +1382,8 @@
   });
 
   loadState();
+  loadAnswers();
+  updateBar();
   boot();
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
