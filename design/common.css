@@ -46,3 +46,36 @@ svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor;
 }
 .pk-done.on { background: var(--pk-accent, #3f7a2d); border-color: var(--pk-accent, #3f7a2d); color: var(--pk-on-accent, #fff) }
 @media (prefers-reduced-motion: reduce) { .pk-panel, .pk-scrim { transition: none } }
+
+/* 빠른 답변 */
+.pk-reply { margin-top: 14px; padding: 12px; border-radius: 16px; background: var(--pk-soft, #f4f1e9) }
+.pk-reply > b { display: block; font-size: 12.5px; color: var(--pk-sub, #666); margin-bottom: 8px }
+.pk-ans { display: flex; flex-direction: column; gap: 7px }
+.pk-chips { display: flex; gap: 6px; flex-wrap: wrap }
+.pk-chip {
+  flex: 1 1 0; min-width: 0; white-space: nowrap; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700;
+  padding: 7px 8px; border-radius: 999px; border: 1px solid var(--pk-line, #e3e0d6); background: var(--pk-bg, #fff); color: var(--pk-sub, #666);
+  transition: background .15s, color .15s, border-color .15s
+}
+.pk-chip.on { background: var(--pk-accent, #4f8a33); border-color: var(--pk-accent, #4f8a33); color: var(--pk-on-accent, #fff) }
+.pk-chip.on[data-choice="보류"] { background: #fbf0cc; border-color: #ecd48a; color: #8d6410 }
+.pk-chip.on[data-choice="필요없음"] { background: #eeeafb; border-color: #d6cff5; color: #5a48b5 }
+.pk-memo-btn { flex: 0 0 auto; padding: 7px 12px }
+.pk-chip.hide, .pk-memo.hide { display: none }
+.pk-memo {
+  width: 100%; font: inherit; font-size: 14px; color: var(--pk-ink, #222); background: var(--pk-bg, #fff);
+  border: 1px solid var(--pk-line, #e3e0d6); border-radius: 12px; padding: 9px 12px; outline: 0
+}
+.pk-memo:focus { border-color: var(--pk-accent, #4f8a33) }
+.pk-toast {
+  position: fixed; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 120; max-width: calc(100vw - 32px);
+  transform: translate(-50%, 12px); background: #2b3127; color: #fff; border-radius: 14px; padding: 10px 16px;
+  font-size: 13.5px; font-weight: 700; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s
+}
+.pk-toast.show { opacity: 1; transform: translate(-50%, 0) }
+.pk-copyfall { position: fixed; inset: 0; z-index: 130; display: grid; place-items: center; padding: 18px; background: rgba(30, 34, 28, .45) }
+.pk-cf { width: 100%; max-width: 460px; background: #fff; color: #2b3127; border-radius: 22px; padding: 16px }
+.pk-cf h3 { margin: 0 0 4px; font-size: 17px }
+.pk-cf p { margin: 0 0 10px; font-size: 13px; color: #6c7166; line-height: 1.6 }
+.pk-cf textarea { width: 100%; min-height: 200px; font: 12.5px/1.55 ui-monospace, Menlo, monospace; border: 1px solid #e3e0d6; border-radius: 14px; padding: 10px }
+.pk-cf button { display: block; margin: 10px 0 0 auto; border: 1px solid #e3e0d6; background: #fff; border-radius: 12px; padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer }

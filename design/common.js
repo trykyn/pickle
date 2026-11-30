@@ -14,12 +14,188 @@
       try {
         var k = await crypto.subtle.importKey("raw", fromB64(saved.raw), "AES-GCM", false, ["decrypt"]);
         var pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(blob.iv) }, k, fromB64(blob.ct));
+        KEY_OBJ = k;
         return JSON.parse(new TextDecoder().decode(pt));
       } catch (e) {}
     }
     location.replace("../?next=" + encodeURIComponent(location.pathname));
     return null;
   }
+  var KEY_OBJ = null;
+
+  /* ── 오늘의 브리핑: briefing.json (data.json과 같은 키로 잠김). 없거나 안 열리면 null ── */
+  async function loadBriefing() {
+    if (!KEY_OBJ) return null;
+    try {
+      var r = await fetch("../briefing.json", { cache: "no-cache" });
+      if (!r.ok) return null;
+      var b = await r.json();
+      if (!b || !b.iv || !b.ct) return null;
+      var pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(b.iv) }, KEY_OBJ, fromB64(b.ct));
+      return JSON.parse(new TextDecoder().decode(pt));
+    } catch (e) { return null; }
+  }
+  var WMO = [[0, "맑음"], [1, "대체로 맑음"], [2, "구름 조금"], [3, "흐림"], [45, "안개"], [48, "서리 안개"],
+    [51, "약한 이슬비"], [53, "이슬비"], [55, "강한 이슬비"], [56, "어는 이슬비"], [57, "어는 이슬비"],
+    [61, "약한 비"], [63, "비"], [65, "강한 비"], [66, "어는 비"], [67, "어는 비"],
+    [71, "약한 눈"], [73, "눈"], [75, "폭설"], [77, "싸락눈"], [80, "소나기"], [81, "소나기"], [82, "강한 소나기"],
+    [85, "눈 소나기"], [86, "눈 소나기"], [95, "뇌우"], [96, "뇌우·우박"], [99, "뇌우·우박"]];
+  async function autoWeather() {
+    try {
+      var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 4000);
+      var r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=48.1372&longitude=11.5756&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=Europe%2FBerlin&forecast_days=1", { signal: ctl.signal });
+      clearTimeout(t);
+      var d = r.ok ? (await r.json()).daily : null;
+      if (!d || !d.temperature_2m_max || !d.temperature_2m_max.length) return null;
+      var txt = ""; WMO.forEach(function (w) { if (w[0] === d.weather_code[0]) txt = w[1]; });
+      return { min: Math.round(d.temperature_2m_min[0]), max: Math.round(d.temperature_2m_max[0]), text: "뮌헨 " + txt, attr: "Open-Meteo", attrUrl: "https://open-meteo.com/" };
+    } catch (e) { return null; }
+  }
+
+  /* ── 빠른 답변 · 복사 (메인 대시보드와 같은 저장소·같은 글 형식) ── */
+  var ANS_KEY = "pickleCareAnswers.v1", CHOICES = ["진행해줘", "보류", "필요없음"];
+  function ansAll() {
+    try { var s = JSON.parse(localStorage.getItem(ANS_KEY) || "null"); return (s && s.items && typeof s.items === "object") ? s.items : {}; }
+    catch (e) { return {}; }
+  }
+  function ansSave(all) { try { localStorage.setItem(ANS_KEY, JSON.stringify({ items: all })); } catch (e) {} }
+  function ansGet(key) { var a = ansAll()[key] || {}; return { choice: a.choice || "", memo: a.memo || "" }; }
+  function ansSet(key, label, patch) {
+    var all = ansAll(), a = all[key] || { choice: "", memo: "" };
+    a.label = label;
+    if ("choice" in patch) a.choice = a.choice === patch.choice ? "" : patch.choice;   // 다시 누르면 해제
+    if ("memo" in patch) a.memo = patch.memo;
+    if (!a.choice && !(a.memo || "").trim()) delete all[key]; else all[key] = a;
+    ansSave(all);
+  }
+  function needsAnswer(it) { return it.owner === "user" || it.owner === "both"; }
+  function briefPrefix(brief) { return "brief::" + ((brief && brief.day) || "auto") + "::"; }
+  var CTX = { items: [], brief: null };   // 복사할 때 쓸 현재 항목·브리핑
+  function setContext(items, brief) { CTX.items = items || []; CTX.brief = brief || null; }
+  function ansEntries() {
+    var out = [];
+    CTX.items.forEach(function (it) {
+      var a = ansGet("item::" + it.id);
+      if (a.choice || a.memo.trim()) out.push({ label: it.title, choice: a.choice, memo: a.memo.trim() });
+    });
+    var you = (CTX.brief && Array.isArray(CTX.brief.you)) ? CTX.brief.you : [];
+    you.forEach(function (x, i) {
+      var a = ansGet(briefPrefix(CTX.brief) + i);
+      if (!a.choice && !a.memo.trim()) return;
+      var o = (x && typeof x === "object") ? x : { text: String(x) };
+      out.push({ label: (o.time ? o.time + " " : "") + (o.text || o.title || ""), choice: a.choice, memo: a.memo.trim() });
+    });
+    return out;
+  }
+  function pad2(n) { return n < 10 ? "0" + n : String(n); }
+  function nowStamp() {
+    var d = new Date(), ds = "", ts = "";
+    try {
+      var p = {};
+      new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+        .formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+      if (/^\d{4}$/.test(p.year)) ds = p.year + "-" + p.month + "-" + p.day;
+      if (p.hour) ts = (p.hour === "24" ? "00" : p.hour) + ":" + p.minute;
+    } catch (e) {}
+    if (!ds) ds = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+    if (!ts) ts = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    return ds + " " + ts;
+  }
+  function ansText() {
+    var list = ansEntries(), lines = ["[피클 대시보드 답변] " + nowStamp(), ""];
+    if (!list.length) lines.push("(정리된 답변이 없어요)");
+    list.forEach(function (e, i) {
+      lines.push(i + 1 + ". " + (e.label || "(제목 없음)"));
+      if (e.choice) lines.push("   - 답변: " + e.choice);
+      if (e.memo) lines.push("   - 메모: " + e.memo);
+    });
+    return lines.join("\n");
+  }
+  function ansClear() {
+    var all = ansAll(), keep = {};
+    // 지금 화면의 항목·브리핑 답변만 지움 (다른 날 브리핑 답변은 메인 화면이 정리)
+    var live = {};
+    CTX.items.forEach(function (it) { live["item::" + it.id] = 1; });
+    for (var k in all) if (all.hasOwnProperty(k) && !live[k] && k.indexOf(briefPrefix(CTX.brief)) !== 0) keep[k] = all[k];
+    ansSave(keep);
+  }
+
+  function toast(msg) {
+    var el = document.querySelector(".pk-toast");
+    if (!el) { el = document.createElement("div"); el.className = "pk-toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove("show"); }, 2600);
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;left:-9999px;opacity:0";
+      document.body.appendChild(ta); ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyFallback(text) {
+    var el = document.createElement("div");
+    el.className = "pk-copyfall";
+    el.innerHTML = '<div class="pk-cf"><h3>직접 복사해 주세요</h3><p>자동으로 복사되지 않았어요. 아래 글을 길게 눌러 전체 선택한 뒤 복사해 피클 채팅창에 붙여넣으면 돼요.</p>' +
+      '<textarea readonly spellcheck="false" aria-label="답변 글"></textarea><button type="button">닫기</button></div>';
+    el.querySelector("textarea").value = text;
+    el.querySelector("button").addEventListener("click", function () { el.remove(); });
+    document.body.appendChild(el);
+    setTimeout(function () { var t = el.querySelector("textarea"); t.focus(); t.select(); }, 40);
+  }
+  function copyAnswers() {
+    var text = ansText();
+    function ok() { toast("복사 완료! 피클 채팅창에 붙여넣어 주세요"); }
+    function bad() { copyFallback(text); }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, function () { legacyCopy(text) ? ok() : bad(); });
+      else legacyCopy(text) ? ok() : bad();
+    } catch (e) { legacyCopy(text) ? ok() : bad(); }
+  }
+
+  /* 답변 상자: 칩 3개 + 메모 (메모는 '메모' 버튼이나 답을 고르면 열림) */
+  function answerBox(key, label) {
+    var a = ansGet(key), memoOn = !!(a.choice || a.memo);
+    return '<div class="pk-ans" data-ans-key="' + esc(key) + '" data-ans-label="' + esc(label) + '">' +
+      '<div class="pk-chips">' + CHOICES.map(function (c) {
+        return '<button type="button" class="pk-chip' + (a.choice === c ? " on" : "") + '" data-choice="' + esc(c) + '" aria-pressed="' + (a.choice === c) + '">' + esc(c) + "</button>";
+      }).join("") +
+      '<button type="button" class="pk-chip pk-memo-btn' + (memoOn ? " hide" : "") + '" data-memo-open aria-label="메모 쓰기">메모</button></div>' +
+      '<input class="pk-memo' + (memoOn ? "" : " hide") + '" type="text" value="' + esc(a.memo) + '" placeholder="피클에게 한마디 (선택)" aria-label="' + esc(label) + ' 메모" autocomplete="off" enterkeyhint="done">' +
+      "</div>";
+  }
+  function fireChange() { document.dispatchEvent(new CustomEvent("pk-answers")); }
+  document.addEventListener("click", function (ev) {
+    var box = ev.target.closest && ev.target.closest(".pk-ans");
+    if (!box) return;
+    ev.stopPropagation();
+    var key = box.getAttribute("data-ans-key"), label = box.getAttribute("data-ans-label");
+    var memo = box.querySelector(".pk-memo"), mbtn = box.querySelector("[data-memo-open]");
+    if (ev.target.closest("[data-memo-open]")) { memo.classList.remove("hide"); mbtn.classList.add("hide"); memo.focus(); return; }
+    var chip = ev.target.closest("[data-choice]");
+    if (!chip) return;
+    ansSet(key, label, { choice: chip.getAttribute("data-choice") });
+    var a = ansGet(key);
+    box.querySelectorAll("[data-choice]").forEach(function (c) {
+      var on = c.getAttribute("data-choice") === a.choice;
+      c.classList.toggle("on", on); c.setAttribute("aria-pressed", on);
+    });
+    if (a.choice) { memo.classList.remove("hide"); mbtn.classList.add("hide"); }
+    fireChange();
+  }, true);
+  document.addEventListener("input", function (ev) {
+    if (!ev.target.classList || !ev.target.classList.contains("pk-memo")) return;
+    var box = ev.target.closest(".pk-ans");
+    ansSet(box.getAttribute("data-ans-key"), box.getAttribute("data-ans-label"), { memo: ev.target.value });
+    fireChange();
+  });
 
   /* 확인 표시 — 메인 대시보드와 같은 저장소를 씀 */
   function readStore() { try { return JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch (e) { return {}; } }
@@ -141,6 +317,7 @@
         '<h2 class="pk-title">' + esc(t[0]) + "</h2>" +
         (t[1] ? '<p class="pk-sub">' + esc(t[1]) + "</p>" : "") +
         '<p class="pk-sum">' + esc(it.summary) + "</p>" +
+        (needsAnswer(it) ? '<div class="pk-reply"><b>피클에게 답하기</b>' + answerBox("item::" + it.id, it.title) + "</div>" : "") +
         '<div class="pk-owner">' + (it.owner === "pickle" ? pickle("pk-mini") : icon("person")) + esc((OWNER[it.owner] || "").replace("은진 님", name)) + "</div>" +
         '<ul class="pk-list">' + (it.details || []).map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" +
         (it.next ? '<div class="pk-next">' + pickle("pk-mini") + "<div><b>피클의 다음 액션</b>" + esc(it.next) + "</div></div>" : "") +
@@ -168,6 +345,10 @@
 
   window.PK = {
     load: load, esc: esc, isChecked: isChecked, toggle: toggle, dayDiff: dayDiff, dday: dday,
-    split: split, groups: groups, matches: matches, icon: icon, pickle: pickle, open: openSheet, close: closeSheet
+    split: split, groups: groups, matches: matches, icon: icon, pickle: pickle, open: openSheet, close: closeSheet,
+    loadBriefing: loadBriefing, autoWeather: autoWeather,
+    ans: { get: ansGet, box: answerBox, needs: needsAnswer, prefix: briefPrefix, context: setContext,
+           count: function () { return ansEntries().length; }, text: ansText, copy: copyAnswers, clear: ansClear },
+    toast: toast
   };
 })();

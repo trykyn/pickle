@@ -110,6 +110,50 @@
   .findbox input{flex:1;border:0;outline:0;font:inherit;font-size:16px;background:transparent;color:var(--ink);min-width:0}
   .empty{text-align:center;color:var(--muted);font-size:14px;padding:30px 0}
 
+  /* 말풍선 안 날씨 */
+  .say .wx{display:block;margin-top:5px;padding-top:6px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--sub)}
+  .say .wx b{color:var(--ink);font-weight:700}
+  .say .wx .alert{display:block;color:var(--rose);font-weight:700}
+
+  /* 오늘의 브리핑 */
+  .brief{padding:6px 0 10px}
+  .brief .upd{font-size:12px;color:var(--muted);font-weight:600}
+  .bb{padding:8px 16px 4px}
+  .bb + .bb{border-top:1px solid var(--line);margin-top:4px;padding-top:12px}
+  .bb-h{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--c,var(--sub));margin-bottom:6px}
+  .bb-h svg.i{width:15px;height:15px}
+  .bb-h span{color:var(--muted);font-weight:600}
+  .sch{display:flex;gap:12px;align-items:baseline;padding:3px 0;font-size:14px}
+  .sch b{font-family:var(--round);font-weight:400;color:var(--green);min-width:42px}
+  .sch small{display:block;font-size:12px;color:var(--sub)}
+  .ticks{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+  .ticks li{position:relative;padding-left:20px;font-size:13.5px;line-height:1.5}
+  .ticks li svg.i{position:absolute;left:0;top:2px;width:15px;height:15px;color:var(--green);stroke-width:2.6}
+  .ticks small,.ask small{display:block;font-size:12px;color:var(--sub)}
+  .ask{padding:6px 0 10px}
+  .ask + .ask{border-top:1px dashed var(--line);padding-top:10px}
+  .ask-t{font-size:14px;font-weight:700;line-height:1.45;margin-bottom:7px}
+  .notes{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--sub)}
+  .notes small{color:var(--muted)}
+  .bmore{border:0;background:none;color:var(--green);font-size:12.5px;font-weight:700;padding:4px 0;cursor:pointer}
+  .wattr{padding:6px 16px 0;font-size:11px;color:var(--muted)}
+  .wattr a{color:inherit}
+  .c-sub{--c:var(--sub)}
+  /* 답한 항목 표시 */
+  .anspill{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;color:var(--green);background:var(--green-soft);border-radius:999px;padding:1px 7px;vertical-align:2px}
+  .anspill.보류{color:var(--butter);background:var(--butter-soft)}
+  .anspill.필요없음{color:var(--lilac);background:var(--lilac-soft)}
+
+  /* 답변 복사 바 (탭바 바로 위) */
+  .copybar{position:fixed;left:0;right:0;bottom:calc(80px + env(safe-area-inset-bottom));z-index:29;padding:0 14px;pointer-events:none}
+  .copybar > div{pointer-events:auto;max-width:520px;margin:0 auto;display:flex;gap:8px}
+  .cb-copy{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:16px;padding:13px 14px;cursor:pointer;
+    background:var(--green);color:#fff;font-size:15px;font-weight:800;box-shadow:0 8px 20px rgba(79,138,51,.3)}
+  .cb-copy svg.i{width:18px;height:18px}
+  .cb-copy span{background:rgba(255,255,255,.22);border-radius:999px;padding:0 8px;font-size:13px}
+  .cb-clear{flex:none;border:1px solid var(--line);background:var(--paper);color:var(--sub);border-radius:16px;padding:0 14px;font-size:13px;font-weight:700;cursor:pointer}
+  body.cb-on .wrap{padding-bottom:calc(164px + env(safe-area-inset-bottom))}
+
   /* 탭바 */
   .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:0 12px calc(8px + env(safe-area-inset-bottom));pointer-events:none}
   .tabbar nav{pointer-events:auto;max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;
@@ -128,6 +172,10 @@
 </head>
 <body>
 <div class="wrap" id="view"></div>
+<div class="copybar" id="copybar" hidden><div>
+  <button class="cb-copy" id="cbCopy" type="button"></button>
+  <button class="cb-clear" id="cbClear" type="button">지우기</button>
+</div></div>
 <div class="tabbar"><nav id="tabs"></nav></div>
 
 <script src="common.js"></script>
@@ -195,7 +243,80 @@
   window.PK_NAME = data.name || "은진 님";
   var ITEMS = data.items, byId = {};
   ITEMS.forEach(function (it) { byId[it.id] = it; });
-  var view = "home", q = "", showDone = false;
+  var view = "home", q = "", showDone = false, briefMore = false;
+
+  /* 오늘의 브리핑: briefing.json → 없으면 지금 급한 항목으로 자동 정리 + 뮌헨 날씨 */
+  function todayISO() {
+    try { var s = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s; } catch (e) {}
+    var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+  function autoBrief() {
+    var urgent = ITEMS.filter(function (i) { return i.cats.indexOf("urgent") >= 0 && !PK.isChecked(i.id) && i.status !== "완료"; });
+    urgent.sort(function (a, b) { var x = PK.dayDiff(a.due), y = PK.dayDiff(b.due); return (x === null ? 9999 : x) - (y === null ? 9999 : y); });
+    return { day: todayISO(), updated: "자동 정리", schedule: [], pickle: [], notes: [],
+      you: urgent.slice(0, 4).map(function (i) { return { text: i.title, note: i.summary }; }) };
+  }
+  var BRIEF = (await PK.loadBriefing()) || autoBrief();
+  PK.ans.context(ITEMS, BRIEF);
+  if (!BRIEF.weather) PK.autoWeather().then(function (w) { if (w) { BRIEF.weather = w; if (view === "home") render(); } });
+
+  function obj(x) { return (x && typeof x === "object") ? x : { text: String(x) }; }
+  function greetWord() {
+    var h = 12; try { h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", hour12: false }).format(new Date())); } catch (e) {}
+    return h < 11 ? "좋은 아침이에요!" : h < 18 ? "안녕하세요!" : "오늘 하루 수고했어요!";
+  }
+  function weatherLine() {
+    var w = BRIEF.weather;
+    if (!w || (w.min === undefined && w.max === undefined && !w.text)) return "";
+    var t = (w.min !== undefined ? w.min + "°" : "") + (w.max !== undefined ? " ~ " + w.max + "°" : "");
+    return '<span class="wx"><b>' + esc(t) + "</b> " + esc(w.text || "") +
+      (w.alert ? '<span class="alert">' + esc(w.alert) + "</span>" : "") + "</span>";
+  }
+  function briefCard() {
+    var b = BRIEF, h = "";
+    var sch = b.schedule || [], pk = b.pickle || [], you = b.you || [], notes = b.notes || [];
+    if (sch.length) h += '<div class="bb c-green"><div class="bb-h">' + ic("cal") + "오늘 일정</div>" +
+      sch.map(function (x) { var o = obj(x); return '<div class="sch"><b>' + esc(o.time || "종일") + "</b><span>" + esc(o.text || o.title || "") +
+        (o.note ? "<small>" + esc(o.note) + "</small>" : "") + "</span></div>"; }).join("") + "</div>";
+    if (you.length) h += '<div class="bb c-lilac"><div class="bb-h">' + ic("person") + "확인·결정이 필요한 것<span>" + you.length + "</span></div>" +
+      you.map(function (x, i) {
+        var o = obj(x), label = (o.time ? o.time + " " : "") + (o.text || o.title || "");
+        return '<div class="ask"><div class="ask-t">' + esc(label) + (o.note ? "<small>" + esc(o.note) + "</small>" : "") + "</div>" +
+          PK.ans.box(PK.ans.prefix(b) + i, label) + "</div>";
+      }).join("") + "</div>";
+    if (pk.length) {
+      var shown = briefMore ? pk : pk.slice(0, 3);
+      h += '<div class="bb c-green"><div class="bb-h">' + PK.pickle("pk-mini") + "피클이 챙긴 것<span>" + pk.length + "</span></div>" +
+        '<ul class="ticks">' + shown.map(function (x) { var o = obj(x); return "<li>" + ic("check") + esc(o.text || o.title || "") +
+          (o.note ? "<small>" + esc(o.note) + "</small>" : "") + "</li>"; }).join("") + "</ul>" +
+        (pk.length > 3 ? '<button class="bmore" data-bmore>' + (briefMore ? "접기" : (pk.length - 3) + "개 더 보기") + "</button>" : "") + "</div>";
+    }
+    if (notes.length) h += '<div class="bb c-sub"><div class="bb-h">' + ic("bell") + "참고 소식</div>" +
+      '<ul class="notes">' + notes.map(function (x) { var o = obj(x); return "<li>" + esc(o.text || o.title || "") +
+        (o.note ? " <small>· " + esc(o.note) + "</small>" : "") + "</li>"; }).join("") + "</ul></div>";
+    if (!h) h = '<div class="bb"><span class="tx"><span>오늘 브리핑 내용이 아직 비어 있어요.</span></span></div>';
+    var w = b.weather;
+    var attr = w && w.attr ? '<div class="wattr">날씨: <a href="' + esc(w.attrUrl || "#") + '" target="_blank" rel="noopener noreferrer">' + esc(w.attr) + "</a></div>" : "";
+    return '<section class="card brief"><div class="card-h"><h2>오늘의 브리핑</h2><span class="upd">' + esc(b.updated || "") + "</span></div>" + h + attr + "</section>";
+  }
+
+  function updateBar() {
+    var n = PK.ans.count(), bar = document.getElementById("copybar");
+    bar.hidden = n === 0;
+    document.body.classList.toggle("cb-on", n > 0);
+    document.getElementById("cbCopy").innerHTML = PK.icon("send") + "피클에게 답변 복사<span>" + n + "건</span>";
+  }
+  document.addEventListener("pk-answers", function () {
+    updateBar();
+    if (view === "you") {   // 목록의 '답함' 표시만 새로 그림 (입력 중인 시트는 그대로)
+      var y = window.scrollY; render(); window.scrollTo(0, y);
+    }
+  });
+  document.getElementById("cbCopy").addEventListener("click", function () { PK.ans.copy(); });
+  document.getElementById("cbClear").addEventListener("click", function () {
+    if (!PK.ans.count() || !confirm("답변과 메모를 모두 지울까요?")) return;
+    PK.ans.clear(); render(); PK.toast("답변을 모두 지웠어요");
+  });
 
   function g() { return PK.groups(ITEMS); }
   function weekList(gg) { return gg.you.filter(function (it) { var n = PK.dayDiff(it.due); return n !== null && n <= 7; }); }
@@ -210,13 +331,18 @@
     return '<button class="urow" data-id="' + esc(it.id) + '">' + ddBadge(it) +
       '<div class="tx"><b>' + esc(t[0]) + "</b><span>" + esc(t[1] || it.summary) + "</span></div>" + ic("chev") + "</button>";
   }
+  function ansPill(it) {
+    var a = PK.ans.get("item::" + it.id);
+    if (!a.choice && !a.memo.trim()) return "";
+    return '<span class="anspill ' + esc(a.choice) + '">' + esc(a.choice || "메모") + "</span>";
+  }
   function lrow(it, lead) {
     var t = PK.split(it.title), d = PK.dday(it.due), done = PK.isChecked(it.id) || it.status === "완료";
     var left = lead === "ck"
       ? '<button class="ck" type="button" data-ck="' + esc(it.id) + '" aria-label="확인 표시">' + ic("check") + "</button>"
       : '<span class="dot ' + (lead || "") + '"></span>';
     return '<div class="lrow' + (done ? " done" : "") + '" data-id="' + esc(it.id) + '">' + left +
-      '<div class="tx"><b>' + esc(t[0]) + "</b><span>" + esc(t[1] || it.summary) + "</span></div>" +
+      '<div class="tx"><b>' + esc(t[0]) + ansPill(it) + "</b><span>" + esc(t[1] || it.summary) + "</span></div>" +
       (d ? '<div class="rt ' + d.level + '">' + esc(d.text) + "<small>" + esc(d.date) + " " + d.wd + "</small></div>" : "") + "</div>";
   }
 
@@ -226,16 +352,15 @@
     var sm = (data.stamp || "").match(/(\d+)월\s*(\d+)일\s*\((.)\)/);
     return '<header class="top"><div class="brand">' + PK.pickle() + '피클 케어</div>' +
         (sm ? '<span class="datepill">' + sm[1] + "월 " + sm[2] + "일 " + sm[3] + "요일</span>" : "") + "</header>" +
-      '<section class="stage"><div class="say">' + esc(n) + ", 안녕하세요!<br>" +
-        (wk.length ? "이번 주엔 <b>" + wk.length + "가지</b>만 챙기면 돼요." : "이번 주는 여유로워요.") + "</div>" + room() + "</section>" +
+      '<section class="stage"><div class="say">' + esc(n) + ", " + greetWord() + "<br>" +
+        (wk.length ? "이번 주엔 <b>" + wk.length + "가지</b>만 챙기면 돼요." : "이번 주는 여유로워요.") + weatherLine() + "</div>" + room() + "</section>" +
       '<section class="strip">' +
         '<button class="st c-rose" data-go="you"><span class="ic">' + ic("cal") + "</span><b>" + wk.length + "</b><span>이번 주</span></button>" +
         '<button class="st c-lilac" data-go="you"><span class="ic">' + ic("person") + "</span><b>" + gg.you.length + "</b><span>내 차례</span></button>" +
         '<button class="st c-green" data-go="watch"><span class="ic">' + ic("eye") + "</span><b>" + gg.watching.length + "</b><span>지켜보는 중</span></button>" +
         '<button class="st c-butter" data-go="sched"><span class="ic">' + ic("bell") + "</span><b>" + gg.scheduled.length + "</b><span>알림</span></button>" +
       "</section>" +
-      '<section class="card"><div class="card-h"><h2>먼저 챙길 것</h2><button class="link" data-go="you">전체 보기' + ic("chev") + "</button></div>" +
-        top.map(urow).join("") + "</section>" +
+      briefCard() +
       '<section class="tiles">' +
         '<button class="tile c-green" data-go="watch"><span class="th">' + ic("eye") + "피클이 지켜보는 중</span>" +
           '<span class="num">' + gg.watching.length + "<small>개</small></span>" +
@@ -285,6 +410,7 @@
       : view === "watch" ? simple("지켜보는 중", "바뀌면 피클이 바로 알려드려요.", gg.watching, "c-green")
       : view === "sched" ? simple("예약해 둔 알림", "오픈 시각·마감 전에 피클이 먼저 연락드려요.", gg.scheduled, "c-butter")
       : findView();
+    updateBar();
     document.getElementById("tabs").innerHTML = TABS.map(function (t) {
       if (t[0] === "find") return '<button class="tb center' + (view === "find" ? " on" : "") + '" data-go="find" aria-label="피클에게 찾기"><span class="orb">' + PK.pickle() + "</span></button>";
       return '<button class="tb' + (view === t[0] ? " on" : "") + '" data-go="' + t[0] + '"><span class="pill">' + ic(t[2]) + "</span>" + t[1] + "</button>";
@@ -303,6 +429,7 @@
       return;
     }
     if (ev.target.closest("[data-done]")) { showDone = !showDone; render(); return; }
+    if (ev.target.closest("[data-bmore]")) { briefMore = !briefMore; render(); return; }
     var ck = ev.target.closest("[data-ck]");
     if (ck) { PK.toggle(ck.getAttribute("data-ck")); render(); return; }
     var r = ev.target.closest("#view [data-id]");
