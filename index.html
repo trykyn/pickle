@@ -298,8 +298,9 @@
   .brief-weather{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:11px 0 11px;padding:10px 13px;
     border-radius:18px;background:var(--sky-soft);border:1.5px solid #cbe0f4;color:#265f96}
   .brief-weather .w-emoji{font-size:23px;line-height:1}
-  .brief-weather .w-temp{font-family:var(--round);font-size:23px;line-height:1.1}
-  .brief-weather .w-temp .min{font-size:16px;opacity:.65;margin-left:2px}
+  .brief-weather .w-temp{font-family:var(--round);display:flex;align-items:baseline;gap:9px}
+  .brief-weather .w-temp .min{font-size:15.5px;opacity:.62}
+  .brief-weather .w-temp .max{font-size:23px}
   .brief-weather .w-text{font-size:12.8px;font-weight:800}
   .brief-weather .w-alert{flex:1 1 100%;display:flex;gap:6px;align-items:flex-start;font-size:12.3px;font-weight:800;
     color:var(--tomato-deep);background:var(--tomato-soft);border-radius:12px;padding:7px 10px;line-height:1.5}
@@ -701,8 +702,8 @@
     wEl.hidden = !hasW;
     wEl.innerHTML = hasW
       ? '<span class="w-emoji" aria-hidden="true">' + esc(w.emoji || "🌡️") + "</span>" +
-        '<span class="w-temp">' + (w.max !== undefined ? esc(w.max) + "°" : "") +
-          (w.min !== undefined ? '<span class="min">/ ' + esc(w.min) + "°</span>" : "") + "</span>" +
+        '<span class="w-temp">' + (w.min !== undefined ? '<span class="min">최저 ' + esc(w.min) + "°</span>" : "") +
+          (w.max !== undefined ? '<span class="max">최고 ' + esc(w.max) + "°</span>" : "") + "</span>" +
         (w.text ? '<span class="w-text">' + esc(w.text) + "</span>" : "") +
         (w.alert ? '<span class="w-alert"><span aria-hidden="true">⚠️</span><span>' + esc(w.alert) + "</span></span>" : "") +
         (w.attr ? '<span class="w-attr">&#xF8FF; <a href="' + esc(w.attrUrl || "https://developer.apple.com/weatherkit/data-source-attribution/") +
