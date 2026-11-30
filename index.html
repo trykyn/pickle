@@ -937,6 +937,9 @@
   }
 
   function start(data) {
+    // 디자인 시안 등 같은 사이트의 다른 페이지에서 잠금 풀러 왔으면 돌려보냄
+    var next = new URLSearchParams(location.search).get("next");
+    if (next && /^\/[\w\-\/]*(\.html)?$/.test(next) && next !== location.pathname) { location.replace(next); return; }
     DATA = data;
     ITEMS = data.items || [];
     NAME = data.name || "";

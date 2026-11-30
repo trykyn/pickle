@@ -1,0 +1,48 @@
+/* 상세 시트 — 각 시안이 --pk-* 변수로 색을 정함 */
+html.pk-lock, html.pk-lock body { overflow: hidden }
+svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round }
+.pk-sheet { position: fixed; inset: 0; z-index: 100 }
+.pk-scrim { position: absolute; inset: 0; background: var(--pk-scrim, rgba(20, 24, 18, .35)); opacity: 0; transition: opacity .25s }
+.pk-panel {
+  position: absolute; left: 0; right: 0; bottom: 0; max-height: 88vh; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--pk-bg, #fff); color: var(--pk-ink, #1d1f1b); border-radius: 24px 24px 0 0;
+  padding: 8px 20px calc(22px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .28s cubic-bezier(.2, .9, .3, 1);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, .12); font-family: var(--pk-font, inherit)
+}
+.pk-sheet.on .pk-scrim { opacity: 1 }
+.pk-sheet.on .pk-panel { transform: none }
+@media (min-width: 900px) {
+  .pk-panel { left: auto; top: 0; width: 440px; max-height: none; border-radius: 0; transform: translateX(100%); padding: 22px 26px 30px; box-shadow: -10px 0 40px rgba(0, 0, 0, .1) }
+  .pk-grab { display: none }
+}
+.pk-grab { width: 38px; height: 5px; border-radius: 9px; background: var(--pk-line, #e5e5e0); margin: 2px auto 12px }
+.pk-head { display: flex; align-items: center; gap: 8px }
+.pk-pills { display: flex; gap: 6px; flex-wrap: wrap; flex: 1 }
+.pk-pill { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--pk-soft, #f2f2ee); color: var(--pk-sub, #666) }
+.pk-dd.pk-hot { background: var(--pk-hot, #e5604a); color: #fff }
+.pk-dd.pk-soon { background: var(--pk-soon-bg, #fff0bf); color: var(--pk-soon, #8a5d06) }
+.pk-dd.pk-past { text-decoration: line-through }
+.pk-x { border: 0; background: var(--pk-soft, #f2f2ee); color: var(--pk-sub, #666); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0 }
+.pk-x svg.i { width: 15px; height: 15px }
+.pk-title { margin: 14px 0 0; font-size: 21px; line-height: 1.3; letter-spacing: -.02em; font-weight: 800 }
+.pk-sub { margin: 3px 0 0; font-size: 14.5px; color: var(--pk-sub, #666); font-weight: 600 }
+.pk-sum { margin: 12px 0 0; font-size: 14.5px; line-height: 1.65 }
+.pk-owner { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 12.5px; font-weight: 700; color: var(--pk-accent, #3f7a2d) }
+.pk-owner svg.i { width: 15px; height: 15px }
+.pk-mini { width: 15px; height: 24px; flex: none }
+.pk-list { margin: 16px 0 0; padding: 14px 0 0; list-style: none; border-top: 1px solid var(--pk-line, #ececE6); display: flex; flex-direction: column; gap: 9px }
+.pk-list li { position: relative; padding-left: 14px; font-size: 13.5px; line-height: 1.6; color: var(--pk-sub, #555) }
+.pk-list li::before { content: ""; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: var(--pk-accent, #3f7a2d); opacity: .6 }
+.pk-next { display: flex; gap: 10px; margin-top: 16px; padding: 12px 14px; border-radius: 16px; background: var(--pk-next-bg, #f2f7ea); font-size: 13.5px; line-height: 1.6 }
+.pk-next .pk-mini { width: 18px; height: 29px; margin-top: 1px }
+.pk-next b { display: block; font-size: 12px; color: var(--pk-accent, #3f7a2d); margin-bottom: 1px }
+.pk-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px }
+.pk-links a { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--pk-accent, #3f7a2d); text-decoration: none; padding: 7px 12px; border-radius: 12px; border: 1px solid var(--pk-line, #e3e3dc) }
+.pk-links a svg.i { width: 14px; height: 14px }
+.pk-done {
+  width: 100%; margin-top: 20px; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 800; padding: 14px; border-radius: 16px;
+  border: 1.5px solid var(--pk-line, #e3e3dc); background: transparent; color: var(--pk-ink, #1d1f1b)
+}
+.pk-done.on { background: var(--pk-accent, #3f7a2d); border-color: var(--pk-accent, #3f7a2d); color: var(--pk-on-accent, #fff) }
+@media (prefers-reduced-motion: reduce) { .pk-panel, .pk-scrim { transition: none } }

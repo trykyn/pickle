@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f1311">
+<title>시안 C · 에이전트 콘솔</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="common.css">
+<style>
+  :root{
+    --bg:#0f1311; --panel:#161b18; --panel2:#1b221e; --line:#252e29; --ink:#e7eee5; --sub:#8f9c93; --muted:#5f6b63;
+    --green:#a5df6e; --green-dim:rgba(165,223,110,.14); --hot:#ff6d5a; --soon:#ffb547; --blue:#7cc4ff;
+    --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+    --pk-bg:#161b18; --pk-ink:#e7eee5; --pk-sub:#a4b0a7; --pk-line:#29332d; --pk-soft:#222a25; --pk-accent:#a5df6e;
+    --pk-on-accent:#10140f; --pk-next-bg:#1d2620; --pk-scrim:rgba(0,0,0,.55); --pk-hot:#ff6d5a; --pk-soon-bg:#3a2e14; --pk-soon:#ffb547;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5}
+  button{font:inherit;color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 50px}
+
+  .bar{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .ava{width:42px;height:42px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+  .ava svg{width:19px;height:31px}
+  .id b{display:block;font-size:16px;font-weight:800;letter-spacing:-.01em}
+  .live{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--green);letter-spacing:.02em}
+  .live i{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(165,223,110,.6)}70%{box-shadow:0 0 0 7px rgba(165,223,110,0)}100%{box-shadow:0 0 0 0 rgba(165,223,110,0)}}
+  .sync{margin-left:auto;text-align:right;font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.5}
+  .sync b{display:block;color:var(--sub);font-weight:500}
+
+  .stats{display:flex;gap:14px;padding:14px 2px;scrollbar-width:none;font-family:var(--mono);font-size:12px;color:var(--sub);overflow-x:auto;white-space:nowrap}
+  .stats b{font-size:20px;color:var(--ink);font-weight:700;margin-right:5px}
+  .stats .hot b{color:var(--hot)}
+
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tabs button{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 6px;font-size:13px;font-weight:700;color:var(--sub);cursor:pointer}
+  .tabs button.on{background:var(--green-dim);border-color:rgba(165,223,110,.4);color:var(--green)}
+  @media (min-width:960px){ .tabs{display:none} }
+
+  .cols{display:grid;grid-template-columns:1fr;gap:14px}
+  @media (min-width:960px){ .cols{grid-template-columns:1.25fr 1fr 1fr} .col{display:block !important} }
+  .col{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:none}
+  .col.on{display:block}
+  .col h2{display:flex;align-items:center;gap:8px;margin:0;padding:13px 14px;font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--sub);border-bottom:1px solid var(--line)}
+  .col h2 svg.i{width:15px;height:15px;color:var(--green)}
+  .col h2 span{margin-left:auto;color:var(--muted)}
+
+  .row{position:relative;display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);
+    background:none;padding:11px 14px 11px 16px;cursor:pointer}
+  .row:last-child{border-bottom:0}
+  .row:hover{background:var(--panel2)}
+  .row::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--pri,transparent)}
+  .row.hot{--pri:var(--hot)}
+  .row.soon{--pri:var(--soon)}
+  .t{flex:1;min-width:0}
+  .t b{display:block;font-size:14px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t span{display:block;font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .due{flex:none;font-family:var(--mono);font-size:11.5px;color:var(--muted);text-align:right;line-height:1.35}
+  .due b{display:block;font-size:12.5px;color:var(--sub)}
+  .row.hot .due b{color:var(--hot)}
+  .row.soon .due b{color:var(--soon)}
+  .pulse{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none;box-shadow:0 0 0 3px var(--green-dim)}
+  .pulse.wait{background:var(--blue);box-shadow:0 0 0 3px rgba(124,196,255,.14)}
+  .row.done .t b{color:var(--muted);text-decoration:line-through}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .foot button{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 11px;color:var(--sub);cursor:pointer;font-family:var(--mono);font-size:11px}
+  .donebox{margin-top:12px}
+  @media (prefers-reduced-motion:reduce){ .live i{animation:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="ava" id="ava"></div>
+    <div class="id"><b>Pickle</b><span class="live"><i></i>AGENT RUNNING · 6h CHECK</span></div>
+    <div class="sync"><b>LAST SYNC</b><span id="sync"></span></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="cols" id="cols"></div>
+  <div class="foot"><span id="foot"></span><button type="button" id="doneBtn"></button></div>
+  <div class="col donebox" id="donebox"></div>
+</div>
+
+<script src="common.js"></script>
+<script>
+(async function () {
+  var esc = PK.esc;
+  document.getElementById("ava").innerHTML = PK.pickle();
+  var data = await PK.load();
+  if (!data) return;
+  window.PK_NAME = data.name || "은진 님";
+  var ITEMS = data.items, byId = {};
+  ITEMS.forEach(function (it) { byId[it.id] = it; });
+  var m = (data.stamp || "").match(/(\d+)월\s*(\d+)일.*?(\d{1,2}:\d{2})/);
+  document.getElementById("sync").textContent = m ? m[1] + "/" + m[2] + " " + m[3] : "";
+  var tab = "you", showDone = false;
+
+  function rowYou(it) {
+    var t = PK.split(it.title), d = PK.dday(it.due);
+    var lv = d ? d.level : "";
+    if (!d && it.cats.indexOf("urgent") >= 0) lv = "soon";
+    return '<button class="row ' + lv + (PK.isChecked(it.id) ? " done" : "") + '" data-id="' + esc(it.id) + '">' +
+      '<div class="t"><b>' + esc(t[0]) + "</b><span>" + esc(t[1] || it.summary) + "</span></div>" +
+      '<div class="due">' + (d ? "<b>" + esc(d.text) + "</b>" + esc(d.date) : "<b>—</b>결정") + "</div></button>";
+  }
+  function rowWatch(it) {
+    var t = PK.split(it.title);
+    return '<button class="row' + (PK.isChecked(it.id) ? " done" : "") + '" data-id="' + esc(it.id) + '">' +
+      '<span class="pulse' + (it.status === "대기중" ? " wait" : "") + '"></span>' +
+      '<div class="t"><b>' + esc(t[0]) + "</b><span>" + esc(t[1] || it.summary) + "</span></div>" +
+      '<div class="due"><b>' + esc(it.status) + "</b></div></button>";
+  }
+
+  function render() {
+    var g = PK.groups(ITEMS);
+    var hot = g.you.filter(function (it) { var n = PK.dayDiff(it.due); return n !== null && n <= 7; }).length;
+    document.getElementById("stats").innerHTML =
+      '<span class="hot"><b>' + hot + "</b>이번 주 마감</span>" +
+      "<span><b>" + g.you.length + "</b>내 확인 필요</span>" +
+      "<span><b>" + g.watching.length + "</b>감시 중</span>" +
+      "<span><b>" + g.scheduled.length + "</b>예약 알림</span>";
+
+    var COLS = [
+      ["you", "NEEDS YOU", "person", g.you, rowYou],
+      ["watch", "WATCHING", "eye", g.watching, rowWatch],
+      ["sched", "SCHEDULED", "clock", g.scheduled, rowWatch]
+    ];
+    document.getElementById("tabs").innerHTML = COLS.map(function (c) {
+      return '<button class="' + (tab === c[0] ? "on" : "") + '" data-tab="' + c[0] + '">' + { you: "내 차례", watch: "감시", sched: "예약" }[c[0]] + " " + c[3].length + "</button>";
+    }).join("");
+    document.getElementById("cols").innerHTML = COLS.map(function (c) {
+      return '<section class="col' + (tab === c[0] ? " on" : "") + '"><h2>' + PK.icon(c[2]) + c[1] + "<span>" + c[3].length + "</span></h2>" +
+        c[3].map(c[4]).join("") + "</section>";
+    }).join("");
+
+    document.getElementById("foot").textContent = "DONE " + g.done.length + " / TOTAL " + ITEMS.length;
+    document.getElementById("doneBtn").textContent = showDone ? "완료 숨기기" : "완료 보기";
+    var box = document.getElementById("donebox");
+    box.style.display = showDone ? "block" : "none";
+    box.innerHTML = showDone ? '<h2>' + PK.icon("check") + "DONE<span>" + g.done.length + "</span></h2>" + g.done.map(rowWatch).join("") : "";
+  }
+
+  document.addEventListener("click", function (ev) {
+    var t = ev.target.closest("[data-tab]");
+    if (t) { tab = t.getAttribute("data-tab"); render(); return; }
+    if (ev.target.closest("#doneBtn")) { showDone = !showDone; render(); return; }
+    var r = ev.target.closest(".wrap [data-id]");
+    if (r) PK.open(byId[r.getAttribute("data-id")], render);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

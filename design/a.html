@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f4ee">
+<title>시안 A · 브리핑</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="common.css">
+<style>
+  :root{
+    --bg:#f6f4ee; --paper:#fff; --ink:#22261f; --sub:#6b7065; --muted:#a2a597; --line:#ebe8df;
+    --green:#3f7a2d; --green-soft:#eaf3df; --hot:#e0573f; --soon:#a26a07;
+    --pk-accent:#3f7a2d; --pk-next-bg:#f1f6ea;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5}
+  button{font:inherit;color:inherit}
+
+  .top{position:sticky;top:0;z-index:10;background:rgba(246,244,238,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+  .top-in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:11px}
+  .ava{width:40px;height:40px;border-radius:50%;background:var(--green-soft);display:grid;place-items:center;flex:none;position:relative}
+  .ava svg{width:19px;height:31px}
+  .ava::after{content:"";position:absolute;right:0;bottom:1px;width:10px;height:10px;border-radius:50%;background:#55b04a;border:2px solid var(--bg)}
+  .who b{display:block;font-size:16px;font-weight:800;letter-spacing:-.01em}
+  .who span{font-size:12px;color:var(--sub)}
+
+  .feed{max-width:640px;margin:0 auto;padding:14px 16px 120px;display:flex;flex-direction:column;gap:16px}
+  .day{align-self:center;font-size:11.5px;font-weight:600;color:var(--muted);background:#ece9df;border-radius:999px;padding:3px 11px}
+  .msg{display:flex;gap:9px;align-items:flex-start}
+  .msg .ava{width:30px;height:30px;margin-top:2px}
+  .msg .ava svg{width:14px;height:23px}
+  .msg .ava::after{display:none}
+  .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+  .say{background:var(--paper);border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:10px 13px;font-size:15px;line-height:1.55;align-self:flex-start;max-width:100%}
+  .say b{color:var(--green)}
+  .say b.hot{color:var(--hot)}
+
+  .block{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;padding:11px 13px;cursor:pointer;border-top:1px solid var(--line)}
+  .row:first-child{border-top:0}
+  .row:active{background:#faf8f3}
+  .when{width:46px;flex:none;text-align:center;line-height:1.15}
+  .when b{display:block;font-size:14px;font-weight:800}
+  .when small{font-size:11px;color:var(--muted);font-weight:600}
+  .when.hot b{color:var(--hot)}
+  .when.soon b{color:var(--soon)}
+  .when.none b{color:var(--muted);font-weight:600;font-size:12px}
+  .txt{flex:1;min-width:0}
+  .txt b{display:block;font-size:14.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .txt span{display:block;font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row > svg.i{color:#c9c7bb;width:16px;height:16px}
+  .row.done .txt b{text-decoration:line-through;color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:50%;background:#7cb956;flex:none;margin:0 4px 0 2px;box-shadow:0 0 0 4px #eaf3df}
+  .more{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:10px;font-size:13px;font-weight:700;color:var(--green);cursor:pointer}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:600;cursor:pointer}
+  .chip:active{background:#faf8f3}
+  .chip.done{color:var(--muted);text-decoration:line-through}
+
+  .composer{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 16px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(rgba(246,244,238,0),var(--bg) 30%)}
+  .composer form{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid #dedad0;
+    border-radius:999px;padding:6px 6px 6px 16px;box-shadow:0 6px 24px rgba(30,30,20,.08)}
+  .composer input{flex:1;border:0;outline:0;font:inherit;font-size:15px;background:transparent;min-width:0;color:var(--ink)}
+  .composer input::placeholder{color:var(--muted)}
+  .composer button{width:36px;height:36px;border-radius:50%;border:0;background:var(--green);color:#fff;display:grid;place-items:center;cursor:pointer}
+  .composer button svg.i{width:17px;height:17px}
+  .me{align-self:flex-end;background:var(--green);color:#fff;border-radius:18px 18px 4px 18px;padding:9px 14px;font-size:15px;max-width:80%}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="ava" id="topAva"></div>
+  <div class="who"><b>피클</b><span id="status">불러오는 중…</span></div>
+</div></header>
+
+<main class="feed" id="feed"></main>
+
+<div class="composer">
+  <form id="ask" autocomplete="off">
+    <input id="q" type="search" placeholder="피클에게 찾아 달라고 하기 (예: 페리)" aria-label="검색">
+    <button type="submit" aria-label="찾기"></button>
+  </form>
+</div>
+
+<script src="common.js"></script>
+<script>
+(async function () {
+  var esc = PK.esc;
+  document.getElementById("topAva").innerHTML = PK.pickle();
+  document.querySelector("#ask button").innerHTML = PK.icon("send");
+  var data = await PK.load();
+  if (!data) return;
+  window.PK_NAME = data.name || "은진 님";
+  var ITEMS = data.items, byId = {};
+  ITEMS.forEach(function (it) { byId[it.id] = it; });
+  var expanded = {}, q = "";
+  document.getElementById("status").textContent = "6시간마다 메일·캘린더 확인 중";
+
+  function whenHtml(it) {
+    var d = PK.dday(it.due);
+    if (!d) return '<div class="when none"><b>언제든</b></div>';
+    return '<div class="when ' + d.level + '"><b>' + esc(d.text) + "</b><small>" + esc(d.date) + " " + d.wd + "</small></div>";
+  }
+  function row(it, lead) {
+    var t = PK.split(it.title);
+    return '<button class="row' + (PK.isChecked(it.id) ? " done" : "") + '" data-id="' + esc(it.id) + '">' +
+      (lead === "dot" ? '<span class="dot"></span>' : whenHtml(it)) +
+      '<div class="txt"><b>' + esc(t[0]) + "</b><span>" + esc(t[1] || it.summary) + "</span></div>" +
+      PK.icon("chev") + "</button>";
+  }
+  function block(key, list, lead, limit) {
+    var show = expanded[key] ? list : list.slice(0, limit);
+    var rest = list.length - show.length;
+    return '<div class="block">' + show.map(function (it) { return row(it, lead); }).join("") +
+      (rest > 0 ? '<button class="more" data-more="' + key + '">' + rest + "개 더 보기</button>" :
+       (expanded[key] && list.length > limit ? '<button class="more" data-more="' + key + '">접기</button>' : "")) + "</div>";
+  }
+  function msg(inner) {
+    return '<div class="msg"><div class="ava">' + PK.pickle() + '</div><div class="body">' + inner + "</div></div>";
+  }
+
+  function render() {
+    var feed = document.getElementById("feed");
+    var h = '<div class="day">' + esc(data.stamp || "") + "</div>";
+
+    if (q) {
+      var found = ITEMS.filter(function (it) { return PK.matches(it, q); });
+      h += '<div class="me">' + esc(q) + "</div>";
+      h += msg(found.length
+        ? '<div class="say">"' + esc(q) + '"로 <b>' + found.length + "개</b> 찾았어요.</div>" + block("search", found, "when", 50)
+        : '<div class="say">"' + esc(q) + '"는 찾지 못했어요. 다른 말로 물어봐 주세요.</div>');
+      feed.innerHTML = h;
+      return;
+    }
+
+    var g = PK.groups(ITEMS);
+    var name = window.PK_NAME;
+    var dated = g.you.filter(function (it) { return !!it.due; }).sort(function (a, b) { return PK.dayDiff(a.due) - PK.dayDiff(b.due); });
+    var decide = g.you.filter(function (it) { return !it.due; });
+    var week = dated.filter(function (it) { return PK.dayDiff(it.due) <= 7; }).length;
+
+    h += msg('<div class="say">' + esc(name) + ", 이번 주에 직접 챙기실 게 <b class=\"hot\">" + week + "개</b> 있어요. 가까운 것부터 볼게요.</div>" +
+      block("soon", dated, "when", 5));
+    if (decide.length) {
+      h += msg('<div class="say">이건 정해 주시면 바로 진행할게요.</div><div class="chips">' +
+        decide.map(function (it) {
+          return '<button class="chip' + (PK.isChecked(it.id) ? " done" : "") + '" data-id="' + esc(it.id) + '">' + esc(PK.split(it.title)[0]) + "</button>";
+        }).join("") + "</div>");
+    }
+    h += msg('<div class="say">제가 지켜보는 중인 건 <b>' + g.watching.length + "개</b>예요. 바뀌면 바로 알려드릴게요.</div>" +
+      block("watch", g.watching, "dot", 4));
+    h += msg('<div class="say">예약 오픈·리마인더 <b>' + g.scheduled.length + "개</b>도 걸어 뒀어요.</div>" +
+      block("sched", g.scheduled, "dot", 3));
+    if (g.done.length) {
+      h += msg('<div class="say">끝났거나 확인하신 건 <b>' + g.done.length + "개</b>예요.</div>" +
+        (expanded.done ? block("done", g.done, "dot", 99) : '<div class="chips"><button class="chip" data-more="done">펼쳐 보기</button></div>'));
+    }
+    feed.innerHTML = h;
+  }
+
+  document.addEventListener("click", function (ev) {
+    var m = ev.target.closest("[data-more]");
+    if (m) { var k = m.getAttribute("data-more"); expanded[k] = !expanded[k]; render(); return; }
+    var r = ev.target.closest(".feed [data-id]");
+    if (r) PK.open(byId[r.getAttribute("data-id")], render);
+  });
+  var input = document.getElementById("q");
+  document.getElementById("ask").addEventListener("submit", function (e) { e.preventDefault(); q = input.value.trim(); render(); window.scrollTo(0, 0); input.blur(); });
+  input.addEventListener("input", function () { if (!input.value.trim() && q) { q = ""; render(); } });
+  render();
+})();
+</script>
+</body>
+</html>
