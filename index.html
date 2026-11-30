@@ -508,6 +508,11 @@
       <span class="emsg" id="bmsg" role="status"></span>
     </div>
     <textarea id="bout" readonly spellcheck="false" aria-label="암호화된 briefing.json" placeholder="암호화하면 여기에 결과가 나옵니다"></textarea>
+    <div class="erow">
+      <input type="file" id="bfile" accept=".json,application/json" aria-label="JSON 파일 가져오기" style="font-size:13px">
+      <button class="ghostbtn" id="bsave" type="button">결과를 result.json으로 저장</button>
+      <span class="emsg" id="bmsg2" role="status"></span>
+    </div>
   </section>
 
   <footer class="foot">
@@ -1121,6 +1126,29 @@
     var ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, te.encode(JSON.stringify(obj)));
     return JSON.stringify({ v: 1, iter: (blob && blob.iter) || 310000, salt: blob && blob.salt, iv: toB64(iv), ct: toB64(ct) });
   }
+
+  var bfile = document.getElementById("bfile");
+  if (bfile) bfile.addEventListener("change", function () {
+    var f = bfile.files && bfile.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var t = String(r.result);
+      document.getElementById("bjson").value = t;
+      document.getElementById("bmsg2").textContent = "파일을 불러왔어요 (" + t.length + "자)";
+    };
+    r.readAsText(f, "utf-8");
+  });
+  var bsave = document.getElementById("bsave");
+  if (bsave) bsave.addEventListener("click", function () {
+    var v = document.getElementById("bout").value;
+    if (!v) return;
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([v], { type: "application/json" }));
+    a.download = "result.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    document.getElementById("bmsg2").textContent = "저장했어요 (" + v.length + "자)";
+  });
 
   var benc = document.getElementById("benc");
   if (benc) benc.addEventListener("click", async function () {
