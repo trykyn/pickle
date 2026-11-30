@@ -1,4 +1,5 @@
 /* 상세 시트 — 각 시안이 --pk-* 변수로 색을 정함 */
+[hidden] { display: none !important }
 html.pk-lock, html.pk-lock body { overflow: hidden }
 svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round }
 .pk-sheet { position: fixed; inset: 0; z-index: 100 }

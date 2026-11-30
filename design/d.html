@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="../app.css">
 <style>
   :root{
     --bg:#faf6ee; --paper:#fff; --ink:#2b3127; --sub:#6c7166; --muted:#a6a99c; --line:#efe9dc;
@@ -22,6 +22,7 @@
     --pk-accent:#4f8a33; --pk-next-bg:#f2f7ea; --pk-soft:#f4f1e9; --pk-line:#ece6d8;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none !important}
   html,body{margin:0}
   body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
     background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5}
@@ -159,6 +160,7 @@
   .tabbar nav{pointer-events:auto;max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;
     background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;
     padding:6px 4px 7px;box-shadow:0 8px 28px rgba(80,60,20,.08)}
+  .tabbar nav:empty{display:none}
   .tb{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;cursor:pointer;color:var(--muted);font-size:10.5px;font-weight:700;padding:4px 0}
   .tb svg.i{width:22px;height:22px;stroke-width:1.8}
   .tb.on{color:var(--green)}
@@ -178,7 +180,7 @@
 </div></div>
 <div class="tabbar"><nav id="tabs"></nav></div>
 
-<script src="common.js"></script>
+<script>window.PK_BASE = "../";</script><script src="../app.js"></script>
 <script>
 (async function () {
   var esc = PK.esc;

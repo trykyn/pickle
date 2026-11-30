@@ -2,11 +2,11 @@
 // 앱 파일은 매번 서버에 "바뀌었나요?"를 물어봄(cache: 'no-cache') — GitHub Pages의 10분 캐시 때문에
 // 홈 화면 앱이 예전 화면을 보여 주는 일을 막음. 3초 안에 답이 없으면 저장해 둔 화면을 먼저 보여 줌.
 // data.json은 암호문이라 캐시에 두어도 비밀번호 없이는 읽을 수 없음.
-const CACHE = 'pickle-v2';
+const CACHE = 'pickle-v3';
 const WAIT = 3000;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html', 'data.json', 'manifest.webmanifest', 'icon.svg'])));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html', 'app.js', 'app.css', 'data.json', 'briefing.json', 'manifest.webmanifest', 'icon.svg'])));
   self.skipWaiting();
 });
 self.addEventListener('activate', e => e.waitUntil((async () => {

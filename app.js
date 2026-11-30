@@ -1,4 +1,4 @@
-// 디자인 시안 공용: 암호 풀기(저장된 키 사용), 날짜·분류 도우미, 상세 시트.
+// 피클 케어 공용 스크립트 (메인 index.html + design/ 시안): 암호 풀기, 날짜·분류, 상세 시트, 브리핑, 빠른 답변·복사.
 (function () {
   "use strict";
   var KEY = "pickleCare.key", STORE = "pickleCareDashboard.v1";
@@ -6,28 +6,61 @@
   function fromB64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
-  async function load() {
-    var blob = await fetch("../data.json", { cache: "no-cache" }).then(function (r) { return r.json(); });
+  // 파일 위치: 메인(index.html)은 "", design/ 시안은 window.PK_BASE = "../"
+  var BASE = typeof window.PK_BASE === "string" ? window.PK_BASE : "";
+  var KEY_OBJ = null, BLOB = null;
+
+  async function decryptWith(k, blob) {
+    var pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(blob.iv) }, k, fromB64(blob.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  // 저장된 키로 열기. 열리면 데이터, 못 열면 null (opts.redirect면 메인 잠금 화면으로 보냄)
+  async function load(opts) {
+    BLOB = await fetch(BASE + "data.json", { cache: "no-cache" }).then(function (r) { return r.json(); });
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-    if (saved && saved.salt === blob.salt) {
+    if (saved && saved.salt === BLOB.salt) {
       try {
         var k = await crypto.subtle.importKey("raw", fromB64(saved.raw), "AES-GCM", false, ["decrypt"]);
-        var pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(blob.iv) }, k, fromB64(blob.ct));
+        var data = await decryptWith(k, BLOB);
         KEY_OBJ = k;
-        return JSON.parse(new TextDecoder().decode(pt));
-      } catch (e) {}
+        return data;
+      } catch (e) { try { localStorage.removeItem(KEY); } catch (x) {} }
     }
-    location.replace("../?next=" + encodeURIComponent(location.pathname));
+    if (!opts || opts.redirect !== false) location.replace(BASE + "?next=" + encodeURIComponent(location.pathname));
     return null;
   }
-  var KEY_OBJ = null;
+  // 비밀번호로 열기 (메인 잠금 화면). 틀리면 예외
+  async function unlock(pass) {
+    var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+    var k = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: fromB64(BLOB.salt), iterations: BLOB.iter, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+    var data = await decryptWith(k, BLOB);
+    var raw = new Uint8Array(await crypto.subtle.exportKey("raw", k)), s = "";
+    for (var i = 0; i < raw.length; i++) s += String.fromCharCode(raw[i]);
+    try { localStorage.setItem(KEY, JSON.stringify({ salt: BLOB.salt, raw: btoa(s) })); } catch (e) {}
+    KEY_OBJ = k;
+    return data;
+  }
+  function lock() { try { localStorage.removeItem(KEY); } catch (e) {} KEY_OBJ = null; }
+
+  // 브리핑 편집(#write): 지금 풀린 키로 briefing.json 내용을 만든다
+  async function encryptBriefing(obj) {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+    if (!saved || !saved.raw) throw new Error("먼저 잠금을 풀어 주세요.");
+    var k = await crypto.subtle.importKey("raw", fromB64(saved.raw), "AES-GCM", false, ["encrypt"]);
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, k, new TextEncoder().encode(JSON.stringify(obj))));
+    function b64(u) { var s = ""; for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
+    return JSON.stringify({ v: 1, iter: (BLOB && BLOB.iter) || 310000, salt: BLOB && BLOB.salt, iv: b64(iv), ct: b64(ct) });
+  }
 
   /* ── 오늘의 브리핑: briefing.json (data.json과 같은 키로 잠김). 없거나 안 열리면 null ── */
   async function loadBriefing() {
     if (!KEY_OBJ) return null;
     try {
-      var r = await fetch("../briefing.json", { cache: "no-cache" });
+      var r = await fetch(BASE + "briefing.json", { cache: "no-cache" });
       if (!r.ok) return null;
       var b = await r.json();
       if (!b || !b.iv || !b.ct) return null;
@@ -118,6 +151,19 @@
     CTX.items.forEach(function (it) { live["item::" + it.id] = 1; });
     for (var k in all) if (all.hasOwnProperty(k) && !live[k] && k.indexOf(briefPrefix(CTX.brief)) !== 0) keep[k] = all[k];
     ansSave(keep);
+  }
+
+  // 없어진 항목·지난 브리핑의 답변 정리 (메인 화면에서만 호출)
+  function ansPrune() {
+    var all = ansAll(), live = {}, pre = briefPrefix(CTX.brief), n = (CTX.brief && CTX.brief.you || []).length, changed = false;
+    CTX.items.forEach(function (it) { live["item::" + it.id] = 1; });
+    for (var k in all) {
+      if (!all.hasOwnProperty(k)) continue;
+      var drop = k.indexOf("item::") === 0 ? !live[k]
+        : k.indexOf("brief::") === 0 ? !(k.indexOf(pre) === 0 && /^\d+$/.test(k.slice(pre.length)) && Number(k.slice(pre.length)) < n) : false;
+      if (drop) { delete all[k]; changed = true; }
+    }
+    if (changed) ansSave(all);
   }
 
   function toast(msg) {
@@ -346,9 +392,9 @@
   window.PK = {
     load: load, esc: esc, isChecked: isChecked, toggle: toggle, dayDiff: dayDiff, dday: dday,
     split: split, groups: groups, matches: matches, icon: icon, pickle: pickle, open: openSheet, close: closeSheet,
-    loadBriefing: loadBriefing, autoWeather: autoWeather,
+    loadBriefing: loadBriefing, autoWeather: autoWeather, unlock: unlock, lock: lock, encryptBriefing: encryptBriefing,
     ans: { get: ansGet, box: answerBox, needs: needsAnswer, prefix: briefPrefix, context: setContext,
-           count: function () { return ansEntries().length; }, text: ansText, copy: copyAnswers, clear: ansClear },
+           count: function () { return ansEntries().length; }, text: ansText, copy: copyAnswers, clear: ansClear, prune: ansPrune },
     toast: toast
   };
 })();
