@@ -256,53 +256,135 @@
   };
   function ic(n) { return EXTRA[n] ? '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + EXTRA[n] + "</svg>" : PK.icon(n); }
 
-  // 피클의 방 (등각 투영 그림)
+  // 피클의 방 — 부드러운 3D 느낌(빛·그림자·두께). st = 날씨 상태(없으면 맑은 낮)
   function room(st) {
-    var wear = outfitFor(st);
-    return '<svg class="room" viewBox="18 -18 284 252" aria-hidden="true">' +
-      // 바닥 판 두께
-      '<path d="M30 155 160 220v10L30 165z" fill="#dcc49e"/><path d="M160 220 290 155v10l-130 65z" fill="#cdb48b"/>' +
-      // 벽
-      '<path d="M30 155 160 90V-10L30 55z" fill="#f4e7d0"/><path d="M160 90 290 155V55L160-10z" fill="#f9efde"/>' +
-      '<path d="M30 55 160-10 290 55" fill="none" stroke="#eadcc2" stroke-width="2"/>' +
-      // 바닥
-      '<path d="M160 90 290 155 160 220 30 155z" fill="#ecdbbd"/>' +
-      '<path d="M160 129 231.5 164.75 160 200.5 88.5 164.75z" fill="#d3e6be"/>' +
-      // 창문 (왼쪽 벽) — 오늘 날씨가 보임
-      windowArt(st) +
-      // 액자·시계 (오른쪽 벽)
-      '<path d="M179.5 44.75 212 61V36L179.5 19.75z" fill="#cfe4c2" stroke="#e2bf8c" stroke-width="3" stroke-linejoin="round"/>' +
-      '<path d="M183 38l9-8 8 9 9-5v13l-26-13z" fill="#9cc77a"/>' +
-      '<ellipse cx="246" cy="50" rx="9" ry="10" fill="#fff" stroke="#d9b37b" stroke-width="2.5"/><path d="M246 44v6l4 2" stroke="#7a6a50" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
-      // 책상
-      '<path d="M147 122.5v24M199 148.5v24M231.5 132.25v24" stroke="#c99d66" stroke-width="4" stroke-linecap="round" transform="translate(0 -24)"/>' +
-      '<path d="M179.5 76.25 231.5 102.25 199 118.5 147 92.5z" fill="#ecc795"/>' +
-      '<path d="M147 92.5 199 118.5v6L147 98.5z" fill="#d8ad74"/><path d="M199 118.5 231.5 102.25v6L199 124.5z" fill="#c99d66"/>' +
-      // 노트북
-      '<path d="M183.4 87.3 202.9 97.05 187.3 104.85 167.8 95.1z" fill="#e6e8e9"/>' +
-      '<path d="M183.4 87.3 202.9 97.05V81.05L183.4 71.3z" fill="#56664f"/><path d="M186 78.5 200 85.5" stroke="#9cc77a" stroke-width="1.6" stroke-linecap="round"/>' +
-      // 머그
-      '<path d="M215 98v-7h7v7z" fill="#fff" stroke="#e0a868" stroke-width="1.6"/>' +
-      // 화분 (왼쪽 앞)
-      '<ellipse cx="72" cy="154" rx="13" ry="5" fill="#000" opacity=".06"/>' +
-      '<path d="M62 136h20l-3 17H65z" fill="#e7b884"/>' +
-      '<g fill="#7fb35e"><ellipse cx="66" cy="126" rx="5" ry="11" transform="rotate(-25 66 126)"/><ellipse cx="78" cy="125" rx="5" ry="11" transform="rotate(25 78 125)"/><ellipse cx="72" cy="121" rx="5" ry="13"/></g>' +
-      // 쿠션 의자 + 피클
-      '<ellipse cx="150" cy="166" rx="24" ry="8" fill="#000" opacity=".07"/>' +
-      '<ellipse cx="150" cy="160" rx="22" ry="9" fill="#a9d084"/><path d="M128 160v4c0 5 10 9 22 9s22-4 22-9v-4" fill="#93bf6c"/>' +
-      '<g class="bob"><g transform="translate(126 101) scale(.48)">' +
-        (wear.hat ? "" : '<path d="M50 9c2-4 5-6 9-6" stroke="#3f7a2d" stroke-width="3.5" fill="none" stroke-linecap="round"/>') +
-        '<path d="M50 9C70 9 79 27 78.5 57 78 90 70 112 49.5 112 29 112 21.5 90 21.5 59 21.5 27 30 9 50 9Z" fill="#8dc366" stroke="#33582a" stroke-width="3.5"/>' +
-        '<g fill="#6aa349"><circle cx="34" cy="31" r="2.3"/><circle cx="68" cy="40" r="2.4"/><circle cx="30" cy="84" r="2.3"/><circle cx="68" cy="88" r="2.4"/></g>' +
-        '<path d="M32 34c-3 12-3.5 26-1.5 40" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".45"/>' +
-        '<ellipse cx="34" cy="65" rx="5.2" ry="3.2" fill="#f49a93" opacity=".8"/><ellipse cx="67" cy="65" rx="5.2" ry="3.2" fill="#f49a93" opacity=".8"/>' +
-        '<ellipse cx="41" cy="55" rx="4" ry="4.8" fill="#2f3a29"/><ellipse cx="60" cy="55" rx="4" ry="4.8" fill="#2f3a29"/>' +
-        '<circle cx="42.4" cy="53.3" r="1.4" fill="#fff"/><circle cx="61.4" cy="53.3" r="1.4" fill="#fff"/>' +
-        '<path d="M45 65.5q5.5 5.5 11 0" stroke="#2f3a29" stroke-width="3" fill="none" stroke-linecap="round"/>' +
-        wear.scarf + wear.glasses + wear.hat +
-        '<g class="arm"><path d="M77 64c6-2 10-7 11.5-14" stroke="#33582a" stroke-width="4" fill="none" stroke-linecap="round"/>' + wear.umbrella + "</g>" +
-      "</g></g>" +
-      "</svg>";
+    var p = "r" + (++RID), night = !!(st && st.night), k = st ? st.kind : "clear";
+    var wear = outfitFor(st, p);
+    function F(x, y) { return (160 + 130 * (x - y)).toFixed(1) + " " + (90 + 65 * (x + y)).toFixed(1); }   // 바닥 좌표
+    function lin(id, a, b, x2, y2) {
+      return '<linearGradient id="' + p + id + '" x1="0" y1="0" x2="' + (x2 == null ? 0 : x2) + '" y2="' + (y2 == null ? 1 : y2) + '">' +
+        '<stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient>';
+    }
+    function rad(id, a, b, cx, cy, r, mid) {
+      return '<radialGradient id="' + p + id + '" cx="' + cx + '" cy="' + cy + '" r="' + r + '">' +
+        '<stop offset="0" stop-color="' + a + '"/>' + (mid ? '<stop offset=".55" stop-color="' + mid + '"/>' : "") +
+        '<stop offset="1" stop-color="' + b + '"/></radialGradient>';
+    }
+    function blur(id, s) { return '<filter id="' + p + id + '" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="' + s + '"/></filter>'; }
+    var U = function (id) { return "url(#" + p + id + ")"; };
+
+    var defs = "<defs>" +
+      lin("wl", "#f7ecda", "#eadabd") + lin("wr", "#efdfc4", "#fbf3e5", 1, 0) + lin("fl", "#f1e2c6", "#dfc7a0", 1, 1) +
+      lin("sl", "#e3cda7", "#d2b98f") + lin("desk", "#f5d9b0", "#e3ba84", 1, 1) + lin("deskL", "#dcb27b", "#c99a62") +
+      lin("leg", "#dcae74", "#b98953", 1, 0) + lin("pot", "#f3cd9b", "#cf955a", 1, 0) + lin("leaf", "#a6d681", "#5c9743", 1, 1) +
+      lin("rug", "#dcedc9", "#c0dca5", 1, 1) + lin("shade", "#fff3d8", "#efcf93") + lin("frame", "#ecc994", "#d2a46a", 1, 1) +
+      rad("cush", "#d5ecb8", "#88b960", ".45", ".3", ".75") + lin("cushS", "#8cbb64", "#6f9f4d") +
+      rad("pk", "#c4e89e", "#5a963e", ".36", ".26", ".9", "#8fc768") +
+      rad("glow", "#ffdf96", "#ffdf96", ".5", ".5", ".5") +
+      lin("red", "#ee7d66", "#c4463a") + lin("knit", "#fcf6ea", "#e6d8bd") + rad("knitR", "#fffaf1", "#e2d2b4", ".4", ".35", ".7") +
+      lin("yel", "#fcd95e", "#e3aa1c") + rad("blu", "#a6cff2", "#5590ca", ".4", ".3", ".8") +
+      lin("scf", "#e5735c", "#bf4537") + lin("scm", "#f2c05c", "#d1922a") + lin("lens", "#4c5a46", "#151a12") +
+      blur("b1", 1) + blur("b2", 2) + blur("b4", 4) + blur("b6", 6) +
+      '<clipPath id="' + p + 'fc"><path d="M160 90 290 155 160 220 30 155z"/></clipPath>' +
+      '<clipPath id="' + p + 'wc"><path d="M30 155 160 90 290 155V55L160-10 30 55z"/></clipPath>' +
+      "</defs>";
+    // glow 그라디언트는 가장자리가 투명해야 함
+    defs = defs.replace('<stop offset="1" stop-color="#ffdf96"/>', '<stop offset="1" stop-color="#ffdf96" stop-opacity="0"/>');
+
+    var s = '<svg class="room" viewBox="12 -24 296 266" aria-hidden="true">' + defs;
+    // 바닥에 드리운 그림자 (떠 있는 디오라마)
+    s += '<ellipse cx="160" cy="232" rx="118" ry="11" fill="#a88d64" opacity=".28" filter="' + U("b6") + '"/>';
+    // 바닥판 두께
+    s += '<path d="M24 152 30 155 160 220v11L30 166l-6-3z" fill="' + U("sl") + '"/>' +
+         '<path d="M160 220 290 155l6-3v11l-6 3-130 65z" fill="#c8ae84"/>';
+    // 바닥 + 나뭇결
+    s += '<path d="M160 90 290 155 160 220 30 155z" fill="' + U("fl") + '"/>';
+    var planks = "";
+    for (var b = 0.125; b < 1; b += 0.125) planks += "M" + F(0, b) + "L" + F(1, b);
+    s += '<path d="' + planks + '" stroke="#d2b88f" stroke-width=".8" opacity=".55"/>';
+    // 창으로 들어오는 빛
+    if (!night) {
+      var lc = k === "clear" ? "#fff6d6" : "#ffffff", lo = k === "clear" ? ".7" : ".35";
+      s += '<path d="M' + F(.04, .42) + "L" + F(.04, .74) + "L" + F(.46, .7) + "L" + F(.46, .38) + 'z" fill="' + lc + '" opacity="' + lo + '" filter="' + U("b2") + '"/>';
+    }
+    // 러그 (두께 포함)
+    s += '<path d="M88.5 164.75 160 200.5 231.5 164.75v2.2L160 202.7 88.5 167z" fill="#a9cc8a"/>' +
+         '<path d="M160 129 231.5 164.75 160 200.5 88.5 164.75z" fill="' + U("rug") + '"/>' +
+         '<path d="M160 136 217.5 164.75 160 193.5 102.5 164.75z" fill="none" stroke="#eef7e3" stroke-width="1.2" opacity=".8"/>';
+    // 벽과 바닥이 만나는 곳의 그늘
+    s += '<g clip-path="url(#' + p + 'fc)"><path d="M30 155 160 90 290 155" fill="none" stroke="#8a6d44" stroke-width="9" opacity=".22" filter="' + U("b4") + '"/></g>';
+    // 벽
+    s += '<path d="M30 155 160 90V-10L30 55z" fill="' + U("wl") + '"/><path d="M160 90 290 155V55L160-10z" fill="' + U("wr") + '"/>';
+    s += '<g clip-path="url(#' + p + 'wc)"><path d="M160 92V-12" stroke="#8a6d44" stroke-width="12" opacity=".12" filter="' + U("b4") + '"/></g>';
+    // 걸레받이
+    s += '<path d="M30 155 160 90v-5L30 150z" fill="#eadbc0"/><path d="M160 90 290 155v-5L160 85z" fill="#f2e5cf"/>';
+    // 벽 두께 (윗면·끝면)
+    s += '<path d="M30 55 24 52 160-16 160-10z" fill="#fffaf2"/><path d="M160-10 160-16 296 52 290 55z" fill="#fdf6ea"/>' +
+         '<path d="M30 155 24 152V52l6 3z" fill="#f3e6cf"/><path d="M290 155 296 152V52l-6 3z" fill="#e9d8ba"/>';
+    // 창문
+    s += windowArt(st);
+    // 액자 (그림자 + 두께)
+    s += '<path d="M182.5 49.75 215 66V41L182.5 24.75z" fill="#000" opacity=".12" filter="' + U("b2") + '"/>' +
+         '<path d="M212 61l2.2-1V35l-2.2 1z" fill="#b98a52"/>' +
+         '<path d="M179.5 44.75 212 61V36L179.5 19.75z" fill="#d4e8c6" stroke="' + U("frame") + '" stroke-width="3.2" stroke-linejoin="round"/>' +
+         '<path d="M183 38l9-8 8 9 9-5v13l-26-13z" fill="#93c370"/><circle cx="203" cy="30" r="2.4" fill="#fff3c4"/>';
+    // 시계
+    s += '<ellipse cx="248.5" cy="53" rx="9.5" ry="10.5" fill="#000" opacity=".12" filter="' + U("b2") + '"/>' +
+         '<ellipse cx="246" cy="50" rx="9.5" ry="10.5" fill="' + U("frame") + '"/><ellipse cx="246" cy="50" rx="7.4" ry="8.4" fill="#fffdf7"/>' +
+         '<path d="M246 44.5v5.5l4 2" stroke="#6d5f48" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+    // 책상 그림자·다리·상판
+    s += '<path d="M' + F(.18, .04) + "L" + F(.62, .04) + "L" + F(.62, .34) + "L" + F(.18, .34) + 'z" fill="#7a5c36" opacity=".22" transform="translate(3 3)" filter="' + U("b4") + '"/>';
+    s += '<path d="M147 98.5v24M199 124.5v24M231.5 108.25v24" stroke="' + U("leg") + '" stroke-width="5" stroke-linecap="round"/>';
+    s += '<path d="M147 92.5 199 118.5v7L147 99.5z" fill="' + U("deskL") + '"/><path d="M199 118.5 231.5 102.25v7L199 125.5z" fill="#c4935c"/>' +
+         '<path d="M179.5 76.25 231.5 102.25 199 118.5 147 92.5z" fill="' + U("desk") + '"/>' +
+         '<path d="M147 92.5 199 118.5 231.5 102.25" fill="none" stroke="#fbe6c6" stroke-width="1" opacity=".9"/>';
+    // 노트북
+    s += '<path d="M183.4 87.3 202.9 97.05 187.3 104.85 167.8 95.1z" fill="#000" opacity=".12" transform="translate(2 2)" filter="' + U("b1") + '"/>' +
+         '<path d="M183.4 87.3 202.9 97.05 187.3 104.85 167.8 95.1z" fill="#eceff1"/>' +
+         '<path d="M180 92 196 100M177 94 193 102" stroke="#cfd5d9" stroke-width="1.4"/>' +
+         '<path d="M183.4 87.3 202.9 97.05V81.05L183.4 71.3z" fill="#4e5d48"/>' +
+         '<path d="M185 86 201 94V82.5L185 74.5z" fill="' + (night ? "#cfeab0" : "#8fbf6e") + '" opacity="' + (night ? ".9" : ".55") + '"/>' +
+         '<path d="M187 80.5 199 86.5M187 83.5 196 88" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>';
+    // 머그 + 스탠드
+    s += '<ellipse cx="160" cy="93" rx="4" ry="1.6" fill="#000" opacity=".12"/>' +
+         '<path d="M156.5 86v6q3.5 2 7 0v-6z" fill="#fffaf2"/><ellipse cx="160" cy="86" rx="3.5" ry="1.4" fill="#8a5a36"/>' +
+         '<path d="M163.5 87.5q2.5 0 2.5 2t-2.5 2" stroke="#fffaf2" stroke-width="1.4" fill="none"/>';
+    s += '<ellipse cx="222" cy="101" rx="5" ry="2.2" fill="#9a8466"/>' +
+         '<path d="M222 100.5 219.5 86" stroke="#9a8466" stroke-width="1.8" stroke-linecap="round"/>' +
+         '<path d="M211.5 87h15l-3.5-9h-8z" fill="' + U("shade") + '"/>' + (night ? '<ellipse cx="219" cy="87" rx="7.5" ry="1.6" fill="#fff6d0"/>' : "");
+    // 화분
+    s += '<ellipse cx="73" cy="154" rx="14" ry="5" fill="#7a5c36" opacity=".22" filter="' + U("b2") + '"/>' +
+         '<path d="M62 136 65 152q7 3.5 14 0l3-16z" fill="' + U("pot") + '"/><ellipse cx="72" cy="136" rx="10" ry="3.3" fill="#e9bb83"/>' +
+         '<ellipse cx="72" cy="136.4" rx="8.2" ry="2.4" fill="#7b5a3c"/>' +
+         '<g fill="' + U("leaf") + '"><ellipse cx="66" cy="126" rx="5.2" ry="11" transform="rotate(-25 66 126)"/><ellipse cx="78" cy="125" rx="5.2" ry="11" transform="rotate(25 78 125)"/><ellipse cx="72" cy="120" rx="5.4" ry="13.5"/></g>' +
+         '<path d="M72 109v22M67 119l3 9M77 118l-3 9" stroke="#e3f3d3" stroke-width=".9" opacity=".6" fill="none"/>';
+    // 쿠션
+    s += '<ellipse cx="152" cy="168" rx="27" ry="8" fill="#5d7a3a" opacity=".25" filter="' + U("b4") + '"/>' +
+         '<path d="M127.5 160v4.5c0 5.5 10 9.5 22.5 9.5s22.5-4 22.5-9.5V160z" fill="' + U("cushS") + '"/>' +
+         '<ellipse cx="150" cy="160" rx="22.5" ry="9.5" fill="' + U("cush") + '"/>';
+    // 피클
+    s += '<g class="bob"><g transform="translate(126 101) scale(.48)">' +
+      '<ellipse cx="51" cy="111" rx="25" ry="6" fill="#3d6a28" opacity=".35" filter="' + U("b2") + '"/>' +
+      (wear.hat ? "" : '<path d="M50 10c2-4 5-6 9-6" stroke="#4f8a35" stroke-width="4" fill="none" stroke-linecap="round"/>') +
+      '<path d="M50 9C70 9 79 27 78.5 57 78 90 70 112 49.5 112 29 112 21.5 90 21.5 59 21.5 27 30 9 50 9Z" fill="' + U("pk") + '" stroke="#5c9441" stroke-width="1.4"/>' +
+      '<g fill="#73aa4e"><circle cx="34" cy="31" r="2.5"/><circle cx="68" cy="40" r="2.6"/><circle cx="30" cy="84" r="2.5"/><circle cx="68" cy="88" r="2.6"/><circle cx="46" cy="101" r="2.1"/></g>' +
+      '<g fill="#d6f1b8" opacity=".8"><circle cx="33.3" cy="30.2" r=".9"/><circle cx="67.3" cy="39.2" r=".9"/><circle cx="29.3" cy="83.2" r=".9"/><circle cx="67.3" cy="87.2" r=".9"/></g>' +
+      '<path d="M32 33c-3.5 12-4 26-1.8 40" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".45" filter="' + U("b1") + '"/>' +
+      '<ellipse cx="38" cy="21" rx="3.4" ry="5.5" fill="#fff" opacity=".65" transform="rotate(-28 38 21)"/>' +
+      '<ellipse cx="34" cy="65" rx="5.6" ry="3.4" fill="#f4918a" opacity=".75" filter="' + U("b1") + '"/><ellipse cx="67" cy="65" rx="5.6" ry="3.4" fill="#f4918a" opacity=".75" filter="' + U("b1") + '"/>' +
+      '<ellipse cx="41" cy="55" rx="4.2" ry="5" fill="#26301f"/><ellipse cx="60" cy="55" rx="4.2" ry="5" fill="#26301f"/>' +
+      '<circle cx="42.6" cy="53.2" r="1.6" fill="#fff"/><circle cx="61.6" cy="53.2" r="1.6" fill="#fff"/><circle cx="40" cy="57.4" r=".7" fill="#fff" opacity=".7"/><circle cx="59" cy="57.4" r=".7" fill="#fff" opacity=".7"/>' +
+      '<path d="M45 65.5q5.5 5.5 11 0" stroke="#26301f" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      wear.scarf + wear.glasses + wear.hat +
+      '<g class="arm"><path d="M77 64c6-2 10-7 11.5-14" stroke="#6aa34a" stroke-width="5" fill="none" stroke-linecap="round"/>' + wear.umbrella + "</g>" +
+      "</g></g>";
+    // 밤: 방을 살짝 어둡게 + 스탠드 불빛
+    if (night) {
+      s += '<path d="M24 52 160-16 296 52v111l-136 68-136-68z" fill="#1b2340" opacity=".2"/>' +
+           '<circle cx="219" cy="92" r="46" fill="' + U("glow") + '" opacity=".55"/>' +
+           '<path d="M' + F(.3, .05) + "L" + F(.62, .05) + "L" + F(.62, .3) + "L" + F(.3, .3) + 'z" fill="#ffe9b0" opacity=".25" transform="translate(0 -30)" filter="' + U("b2") + '"/>';
+    }
+    return s + "</svg>";
   }
 
   /* ── 날씨 → 창밖 풍경 · 피클 옷차림 ──
@@ -374,38 +456,42 @@
       '<defs><clipPath id="' + id + 'c"><rect x="32.5" y="-80" width="45.5" height="40"/></clipPath>' +
       '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sky[0] + '"/><stop offset="1" stop-color="' + sky[1] + '"/></linearGradient></defs>' +
       '<g clip-path="url(#' + id + 'c)"><rect x="30" y="-82" width="50" height="44" fill="url(#' + id + 'g)"/>' + g +
-        '<rect x="36" y="-70.5" width="13" height="25.5" fill="#fff" opacity="' + (night ? ".06" : ".2") + '"/></g>' +
-      '<rect x="32.5" y="-80" width="45.5" height="40" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>' +
-      '<path d="M55.25-80v40M32.5-60H78" stroke="#fff" stroke-width="2.5"/></g>';
+        '<rect x="36" y="-70.5" width="13" height="25.5" fill="#fff" opacity="' + (night ? ".06" : ".2") + '"/>' +
+        '<rect x="32.5" y="-80" width="45.5" height="3.5" fill="#000" opacity=".1"/><rect x="32.5" y="-80" width="2.5" height="40" fill="#000" opacity=".07"/></g>' +
+      '<rect x="33.5" y="-78.5" width="47" height="41" fill="none" stroke="#000" stroke-width="2" opacity=".07"/>' +
+      '<rect x="32.5" y="-80" width="45.5" height="40" fill="none" stroke="#fffdf8" stroke-width="3.5" stroke-linejoin="round"/>' +
+      '<path d="M55.25-80v40M32.5-60H78" stroke="#fffdf8" stroke-width="2.5"/>' +
+      '<path d="M29.5-40H81v3.2H29.5z" fill="#fffaf2"/><path d="M30.5-36.8H81v2.2H30.5z" fill="#000" opacity=".08"/></g>';
   }
 
-  function outfitFor(st) {
+  function outfitFor(st, p) {
+    var U = function (id) { return "url(#" + p + id + ")"; };
     var o = { hat: "", scarf: "", glasses: "", umbrella: "" };
     if (!st) return o;
-    var L = ' stroke="#33582a" stroke-width="3" stroke-linejoin="round"';
+    var L = ' stroke="rgba(45,55,35,.22)" stroke-width="1.4" stroke-linejoin="round"';
     var wet = st.kind === "rain" || st.kind === "storm";
     if (wet) {
-      o.hat = '<path d="M30 33C30 11 70 11 70 33Z" fill="#f4c534"' + L + "/>" +
-        '<path d="M15 34Q50 24 85 34Q87 40 81 40Q50 33 19 40Q13 40 15 34Z" fill="#f4c534"' + L + "/>";
+      o.hat = '<path d="M30 33C30 11 70 11 70 33Z" fill="' + U("yel") + '"' + L + "/>" +
+        '<path d="M15 34Q50 24 85 34Q87 40 81 40Q50 33 19 40Q13 40 15 34Z" fill="' + U("yel") + '"' + L + "/>";
       o.umbrella = '<path d="M89 50L95 8M89 50q-.5 4-4 3.5" stroke="#7a6a50" stroke-width="3" stroke-linecap="round" fill="none"/>' +
-        '<path d="M68 14Q93-20 122 12Q115 7.5 108.5 12.5Q102 7 95 11.5Q88 6.5 81.5 11.5Q75 8 68 14Z" fill="#6fa8dc"' + L + "/>" +
+        '<path d="M68 14Q93-20 122 12Q115 7.5 108.5 12.5Q102 7 95 11.5Q88 6.5 81.5 11.5Q75 8 68 14Z" fill="' + U("blu") + '"' + L + "/>" +
         '<path d="M95-4Q89 3 81.5 11.5M95-4Q101 3 108.5 12.5" stroke="#4d86bb" stroke-width="2" fill="none"/>' +
-        '<circle cx="95" cy="-5" r="2.6" fill="#33582a"/>';
+        '<circle cx="95" cy="-5" r="2.6" fill="#3f5f8a"/>';
     } else if (st.kind === "snow" || st.cold) {
-      o.hat = '<path d="M26 34C25 12 75 12 74 34Z" fill="#d9604c"' + L + "/>" +
-        '<path d="M22.5 31Q50 23 77.5 31L78.5 41Q50 33 21.5 41Z" fill="#f3ead7"' + L + "/>" +
+      o.hat = '<path d="M26 34C25 12 75 12 74 34Z" fill="' + U("red") + '"' + L + "/>" +
+        '<path d="M22.5 31Q50 23 77.5 31L78.5 41Q50 33 21.5 41Z" fill="' + U("knit") + '"' + L + "/>" +
         '<path d="M31 30v8.5M38 28v8.5M45 27v8.5M52 26.8v8.5M59 27.4v8.5M66 29v8.5" stroke="#dccfb2" stroke-width="2"/>' +
-        '<circle cx="50" cy="10" r="7" fill="#f3ead7"' + L + "/>";
+        '<circle cx="50" cy="10" r="7" fill="' + U("knitR") + '"' + L + "/>";
     }
     if (st.kind === "snow" || st.cold || st.mild) {
-      var c = st.mild && st.kind !== "snow" ? "#e6a93c" : "#d9604c";
+      var c = st.mild && st.kind !== "snow" ? U("scm") : U("scf");
       o.scarf = '<path d="M22.5 73Q50 84 78.5 73L79 82Q50 94 22 82Z" fill="' + c + '"' + L + "/>" +
         '<path d="M58 85L57 104Q62 106 67 104L66 84Z" fill="' + c + '"' + L + "/>" +
         '<path d="M57.5 93h8.8M57.3 98.5h9.2" stroke="#f3ead7" stroke-width="2.4"/>' +
-        '<path d="M58.5 105v4M62 106v4M65.5 105v4" stroke="#33582a" stroke-width="2" stroke-linecap="round"/>';
+        '<path d="M58.5 105v4M62 106v4M65.5 105v4" stroke="#a8503e" stroke-width="2" stroke-linecap="round" opacity=".7"/>';
     }
     if (st.kind === "clear" && st.hot && !st.night) {
-      o.glasses = '<rect x="32" y="49" width="17" height="11" rx="5.5" fill="#2f3a29"/><rect x="52" y="49" width="17" height="11" rx="5.5" fill="#2f3a29"/>' +
+      o.glasses = '<rect x="32" y="49" width="17" height="11" rx="5.5" fill="' + U("lens") + '"/><rect x="52" y="49" width="17" height="11" rx="5.5" fill="' + U("lens") + '"/>' +
         '<path d="M49 53.5h3" stroke="#2f3a29" stroke-width="2.6"/><path d="M35.5 52.5h5M55.5 52.5h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>';
     }
     return o;
